@@ -1,0 +1,8 @@
+node_modules/
+dist/
+server/data/
+keys/
+*.jks
+*.keystore
+keystore.properties
+.env

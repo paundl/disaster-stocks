@@ -1,0 +1,15 @@
+{
+  "name": "Disaster Stocks – Krisenvorrat",
+  "short_name": "Vorrat",
+  "description": "Krisenvorrat planen und verwalten nach dem Österreichischen Zivilschutzverband.",
+  "lang": "de-AT",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3efe6",
+  "theme_color": "#24493a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,75 @@
+# 🛡️ Disaster Stocks
+
+Krisenvorrat planen und verwalten – nach den Empfehlungen des **Österreichischen Zivilschutzverbands**.
+
+Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine andere Krise zu Hause haben sollte, was davon schon im Keller oder am Dachboden liegt, wann etwas abläuft und wann du Ware austauschen solltest. Warnungen kommen per E-Mail.
+
+| | |
+|---|---|
+| **Web-App** | Läuft im Browser am PC und Handy (installierbar als PWA) |
+| **Android-App** | Capacitor-App, signierbar für die Google Play Console (interner Test) |
+| **Backend** | Node.js + SQLite in einem Docker-Container – fertig für **unraid** |
+
+## Funktionen
+
+- **Empfehlung nach ZSV**: Grundvorrat für 14 Tage pro Person (Wasser, Mehl, Reis, Nudeln, Konserven, Hygiene, Hausapotheke, Licht, Radio, Bargeld …), automatisch hochgerechnet auf Erwachsene, Kinder und die gewünschte Dauer (3, 5, 7, 10 oder 14 Tage).
+- **Bestand mit Chargen**: Jede Einlagerung mit Menge, **MHD** und Lagerort (Keller, Dachboden …).
+- **„Autark für X Tage“**: Berechnet aus Wasser (2,5 l/Person/Tag) und Kalorien (≈ 2.200 kcal/Person/Tag).
+- **MHD-Warnungen**: abgelaufen / läuft bald ab (Schwelle einstellbar).
+- **Rotationspläne**: z. B. *15 kg Mehl – jedes Jahr 5 kg austauschen*. Die App erinnert, wenn die Rotation fällig ist, und bucht beim Rotieren die älteste Ware aus und die frische ein (FIFO).
+- **E-Mail-Erinnerungen**: tägliche Prüfung zur eingestellten Uhrzeit, Sammel-Mail nur bei neuen Hinweisen, erneute Erinnerung nach X Tagen.
+- **Einkaufsliste**: alles, was noch fehlt – teilen oder kopieren.
+- **Sicherung**: Export/Import als JSON.
+- Optionaler **Zugangs-Token**, Dark Mode, mobil und am Desktop optimiert.
+
+## Schnellstart
+
+### unraid
+
+Siehe **[docs/UNRAID.md](docs/UNRAID.md)** – kurz: Template `unraid/disaster-stocks.xml` nach `/boot/config/plugins/dockerMan/templates-user/` kopieren, unter *Docker → Add Container* auswählen, SMTP-Daten eintragen, fertig. Die App läuft dann auf `http://<unraid-ip>:8080`.
+
+### Docker / Compose
+
+```bash
+docker compose up -d   # siehe docker-compose.yml
+```
+
+### Android
+
+Siehe **[docs/ANDROID.md](docs/ANDROID.md)** – Schlüssel erzeugen, signierte APK/AAB bauen (lokal oder per GitHub Actions) und als interner Test in der Play Console veröffentlichen.
+
+## Entwicklung
+
+```bash
+# Backend (Port 8080)
+cd server && npm install && npm run dev
+
+# Web-App mit Hot Reload (Port 5173, leitet /api an 8080 weiter)
+cd web && npm install && npm run dev
+
+# Tests
+cd server && npm test
+```
+
+Voraussetzung: Node.js 22.13 oder neuer (nutzt das eingebaute `node:sqlite`, keine nativen Abhängigkeiten).
+
+## Konfiguration (Umgebungsvariablen)
+
+| Variable | Bedeutung | Standard |
+|---|---|---|
+| `PORT` | HTTP-Port | `8080` |
+| `DATA_DIR` | Ordner für die SQLite-Datenbank | `/data` (Docker) |
+| `TZ` | Zeitzone für die tägliche Prüfung | `Europe/Vienna` |
+| `APP_TOKEN` | Optionaler Zugangs-Token für Web und App | – |
+| `PUBLIC_URL` | Link zur App in den E-Mails | – |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Mailserver für Warnungen | – / `587` / `false` |
+
+Empfänger, Uhrzeit, Vorwarnzeit und Erinnerungsintervall stellst du in der App unter *Einstellungen* ein.
+
+## Quellen der Empfehlung
+
+- Österreichischer Zivilschutzverband – Broschüre „Bevorratung“ (Mengen pro Person für 14 Tage)
+- [oesterreich.gv.at – Verhalten bei Blackout](https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500329) (10–14 Tage, 2,5 l Wasser pro Person und Tag, Bargeld, Licht, Radio)
+- Landes-Zivilschutzverbände (z. B. [Steiermark](https://www.zivilschutz.steiermark.at)) – Checklisten Hausapotheke, Energie, Dokumente
+
+Die Liste steht in [`server/src/catalog.js`](server/src/catalog.js) und lässt sich dort leicht anpassen. Tomatensauce ist als Ergänzung markiert, sie ist nicht Teil der offiziellen ZSV-Liste.

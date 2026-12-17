@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+server/data
+web/android
+.git
+*.keystore
+*.jks
+keystore.properties

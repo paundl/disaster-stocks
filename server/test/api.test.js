@@ -1,0 +1,111 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { openDb } from '../src/db.js';
+import { createApp } from '../src/app.js';
+import { setTransport, runNotifications } from '../src/notify.js';
+import { addDays, today } from '../src/stock.js';
+
+async function setup(opts = {}) {
+  const db = openDb(':memory:');
+  const app = createApp(db, opts);
+  const server = await new Promise((r) => { const s = app.listen(0, () => r(s)); });
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+  const call = async (method, url, body, headers = {}) => {
+    const res = await fetch(base + url, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    return { status: res.status, body: text ? JSON.parse(text) : null };
+  };
+  return { db, call, close: () => server.close() };
+}
+
+test('Empfehlung skaliert mit Personen und Tagen', async () => {
+  const { call, close } = await setup();
+  await call('PUT', '/settings', { adults: 2, children: 0, days: 14 });
+  let o = (await call('GET', '/overview')).body;
+  const mehl = o.categories.flatMap((c) => c.items).find((i) => i.key === 'mehl');
+  assert.equal(mehl.required, 2);
+  const wasser = o.categories.flatMap((c) => c.items).find((i) => i.key === 'wasser');
+  assert.equal(wasser.required, 70);
+  await call('PUT', '/settings', { days: 7 });
+  o = (await call('GET', '/overview')).body;
+  assert.equal(o.categories.flatMap((c) => c.items).find((i) => i.key === 'wasser').required, 35);
+  close();
+});
+
+test('Bestand, MHD-Warnungen, FIFO-Verbrauch und Rotation', async () => {
+  const { call, close } = await setup();
+  const a = (await call('POST', '/articles', {
+    catalogKey: 'mehl', rotationAmount: 5, rotationIntervalDays: 365, lastRotationAt: addDays(today(), -400),
+    batch: { quantity: 10, bestBefore: addDays(today(), 200), location: 'Keller' },
+  })).body;
+  assert.equal(a.name, 'Mehl / Grieß');
+  await call('POST', `/articles/${a.id}/batches`, { quantity: 5, bestBefore: addDays(today(), 10) });
+  let w = (await call('GET', '/warnings')).body;
+  assert.ok(w.some((x) => x.type === 'expiring'));
+  assert.ok(w.some((x) => x.type === 'rotation'));
+
+  let art = (await call('POST', `/articles/${a.id}/consume`, { amount: 6 })).body;
+  assert.equal(art.total, 9);
+  assert.equal(art.batches.length, 1); // die bald ablaufende Charge wurde zuerst verbraucht
+
+  art = (await call('POST', `/articles/${a.id}/rotate`, { amount: 5, bestBefore: addDays(today(), 365) })).body;
+  assert.equal(art.total, 9);
+  assert.equal(art.lastRotationAt, today());
+  w = (await call('GET', '/warnings')).body;
+  assert.ok(!w.some((x) => x.type === 'rotation'));
+
+  const o = (await call('GET', '/overview')).body;
+  assert.ok(o.foodDays > 0);
+  close();
+});
+
+test('Abgelaufene Ware zählt nicht und Einkaufsliste zeigt Fehlendes', async () => {
+  const { call, close } = await setup();
+  await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 3, bestBefore: addDays(today(), -1) } });
+  const w = (await call('GET', '/warnings')).body;
+  assert.equal(w[0].type, 'expired');
+  const list = (await call('GET', '/shopping-list')).body;
+  const reis = list.flatMap((c) => c.items).find((i) => i.key === 'reis');
+  assert.equal(reis.missing, 1);
+  close();
+});
+
+test('Token-Schutz', async () => {
+  const { call, close } = await setup({ token: 'geheim' });
+  assert.equal((await call('GET', '/health')).status, 200);
+  assert.equal((await call('GET', '/overview')).status, 401);
+  assert.equal((await call('GET', '/overview', null, { Authorization: 'Bearer geheim' })).status, 200);
+  close();
+});
+
+test('E-Mail-Benachrichtigung nur bei neuen Warnungen', async () => {
+  const { db, call, close } = await setup();
+  const sent = [];
+  setTransport({ sendMail: async (m) => sent.push(m) });
+  await call('PUT', '/settings', { notifyEmail: 'test@example.org', notifyEnabled: true });
+  await call('POST', '/articles', { catalogKey: 'zucker', batch: { quantity: 1, bestBefore: addDays(today(), 3) } });
+  let r = await runNotifications(db, { force: true });
+  assert.equal(r.sent, true);
+  assert.match(sent[0].subject, /Zucker/);
+  r = await runNotifications(db, { force: true });
+  assert.equal(r.sent, false);
+  r = await runNotifications(db);
+  assert.equal(r.reason, 'already-ran-today');
+  close();
+});
+
+test('Export und Import', async () => {
+  const { call, close } = await setup();
+  await call('POST', '/articles', { name: 'Kerzen extra', unit: 'Stk', batch: { quantity: 12 } });
+  const backup = (await call('GET', '/export')).body;
+  await call('POST', '/articles', { name: 'Wegwerf', batch: { quantity: 1 } });
+  await call('POST', '/import', backup);
+  const arts = (await call('GET', '/articles')).body;
+  assert.equal(arts.length, 1);
+  assert.equal(arts[0].total, 12);
+  close();
+});

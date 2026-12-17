@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Disaster Stocks</string>
+    <string name="title_activity_main">Disaster Stocks</string>
+    <string name="package_name">at.disasterstocks.app</string>
+    <string name="custom_url_scheme">at.disasterstocks.app</string>
+</resources>

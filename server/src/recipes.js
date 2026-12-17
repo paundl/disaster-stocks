@@ -52,6 +52,24 @@ export const RECIPES = [
     steps: ['Alles abtropfen lassen – das Öl vom Thunfisch gleich als Dressing verwenden.', 'Mit Essig, Senf, Salz und Pfeffer abschmecken und vermischen.'],
   },
   {
+    id: 'linsensalat',
+    name: 'Linsensalat mit Essiggurken',
+    heat: 'kalt',
+    minutes: 10,
+    protein: 'hoch',
+    tags: ['Eiweiß', 'vegetarisch'],
+    intro: 'Linsen aus der Dose sind schon gar – würzig angemacht ein sättigender Salat.',
+    ingredients: [
+      i('linsen', 'Linsen aus der Dose oder dem Glas, abgetropft', '1 Dose (ca. 250 g)'),
+      i('salate', 'Essiggurken oder Rote Rüben (Glas)', '3–4 Stück', true),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1 EL', true),
+      i('essig', 'Essig oder Gurkenwasser', '1–2 EL'),
+      i('speiseoel', 'Öl', '1 EL'),
+      i(null, 'Salz, Pfeffer, Senf', 'nach Geschmack'),
+    ],
+    steps: ['Linsen abtropfen lassen, Gurken klein schneiden.', 'Mit Essig, Öl, Senf, Salz und Pfeffer anmachen und 5 Minuten ziehen lassen.'],
+  },
+  {
     id: 'kichererbsen-salat',
     name: 'Kichererbsen-Salat mit Gemüse',
     heat: 'kalt',
@@ -78,12 +96,11 @@ export const RECIPES = [
     intro: 'Die österreichische Jause geht auch ohne Kühlschrank.',
     ingredients: [
       i('knaeckebrot', 'Knäckebrot oder vakuumiertes Brot', '4 Scheiben'),
-      i('wurstkonserven', 'Leberwurst oder Hausmacher (Glas)', '50 g', true),
       i('fischkonserven', 'Sardinen oder Makrele (Dose)', '½ Dose', true),
       i('cornedbeef', 'Corned Beef (Dose)', '50 g', true),
       i('salate', 'Essiggurken (Glas)', '2 Stück', true),
     ],
-    steps: ['Knäckebrot mit Wurst, Fisch oder Corned Beef belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
+    steps: ['Knäckebrot mit Fisch, Corned Beef oder Bohnenaufstrich (Bohnen mit der Gabel zerdrückt, mit Öl und Salz) belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
   },
   {
     id: 'bircher',
@@ -192,6 +209,23 @@ export const RECIPES = [
     steps: ['Reis im Wasser aufkochen, Hitze klein, 5 Minuten köcheln, dann zugedeckt 10 Minuten quellen lassen.', 'Bohnen, Tomatensauce und Mais unterrühren und kurz erwärmen.'],
   },
   {
+    id: 'linsensuppe',
+    name: 'Rote-Linsen-Suppe mit Tomaten',
+    heat: 'kocher',
+    minutes: 15,
+    protein: 'hoch',
+    tags: ['warm', 'vegetarisch', 'sättigend'],
+    intro: 'Rote Linsen zerfallen in 10–15 Minuten – kaum Brennstoff, viel Eiweiß.',
+    ingredients: [
+      i('linsen', 'Rote Linsen getrocknet (oder 1 Dose Linsen)', '80 g'),
+      i('wasser', 'Wasser', '500 ml'),
+      i('tomatensauce', 'Passierte Tomaten', '150 g', true),
+      i('zwiebelgranulat', 'Zwiebel- und Knoblauchgranulat', '1 TL', true),
+      i(null, 'Suppenwürfel, Paprikapulver, Kreuzkümmel', 'nach Geschmack'),
+    ],
+    steps: ['Linsen kurz abspülen und mit Wasser und Suppenwürfel aufkochen.', '10–15 Minuten köcheln, bis sie zerfallen, Tomaten und Gewürze einrühren.', 'Linsen aus der Dose nur mit Tomaten und Wasser erwärmen.'],
+  },
+  {
     id: 'obst-zwieback',
     name: 'Obstsalat mit Zwieback',
     heat: 'kalt',
@@ -211,7 +245,7 @@ export const RECIPES = [
 
 export const TIPS = [
   'Kaufe Hülsenfrüchte in Dose oder Glas – getrocknete brauchen 1–2 Stunden Kochzeit und sehr viel Brennstoff.',
-  'Eiweißquellen ohne Kochen: Thunfisch, Sardinen, Corned Beef, Bohnen/Kichererbsen aus der Dose, Nüsse, Erdnussbutter, Milchpulver.',
+  'Eiweißquellen ohne Kochen: Linsen, Bohnen und Kichererbsen aus der Dose, Thunfisch, Sardinen, Nüsse, Erdnussbutter, Milchpulver.',
   'Thermoskanne nutzen: Einmal Wasser kochen und den ganzen Tag Tee, Instant-Suppe oder Püree damit zubereiten.',
   'Nudeln und Reis mit der „Ausschalt-Methode“ garen: kurz aufkochen, dann zugedeckt ohne Flamme quellen lassen.',
   'Aufgussflüssigkeit von Gemüse- und Obstkonserven mitverwenden – darin stecken Vitamine, und es spart Trinkwasser.',

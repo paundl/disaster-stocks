@@ -63,13 +63,13 @@ export const CATEGORIES = [
     id: 'fleisch',
     name: 'Fleisch, Fisch & Eiweiß',
     icon: '🥫',
-    suggestions: ['Thunfisch in Öl (Dose) – essfertig, viel Eiweiß', 'Sardinen mit Gräten (liefern Calcium, Ersatz für Käse), Makrelen, Hering in Tomatensauce', 'Corned Beef, Frühstücksfleisch, Hühnerfleisch in der Dose', 'Leberwurst oder Hausmacher im Glas statt Dauerwurst', 'Erdnussbutter (sehr eiweiß- und kalorienreich)'],
+    suggestions: ['Thunfisch in Öl (Dose) – essfertig, viel Eiweiß', 'Sardinen mit Gräten (liefern Calcium, Ersatz für Käse), Makrelen, Hering in Tomatensauce', 'Corned Beef oder Hühnerfleisch in der Dose (wenig, Eiweiß kommt aus Hülsenfrüchten)', 'Hummus oder Bohnenaufstrich im Glas', 'Erdnussbutter (sehr eiweiß- und kalorienreich)'],
   },
   {
     id: 'gemuese',
     name: 'Gemüse, Obst & Hülsenfrüchte',
     icon: '🥕',
-    suggestions: ['Bohnen, Kichererbsen, Linsen aus Dose oder Glas – vorgekocht, kalt essbar (getrocknete brauchen 1–2 h Kochzeit!)', 'Mais, Erbsen, Rote Rüben, Essiggurken, Sauerkraut im Glas', 'Kartoffeln im Glas (vorgekocht)', 'Röstzwiebeln, Zwiebel- und Knoblauchgranulat', 'Pfirsiche, Mandarinen, Apfelmus in Dose oder Glas', 'Nüsse, Studentenfutter, Trockenobst'],
+    suggestions: ['Bohnen, Kichererbsen, Linsen aus Dose oder Glas – vorgekocht, kalt essbar (getrocknete brauchen 1–2 h Kochzeit!)', 'Rote Linsen getrocknet – gar in 10–15 Minuten, ideal für Suppe und Dal', 'Mais, Erbsen, Rote Rüben, Essiggurken, Sauerkraut im Glas', 'Kartoffeln im Glas (vorgekocht)', 'Röstzwiebeln, Zwiebel- und Knoblauchgranulat', 'Pfirsiche, Mandarinen, Apfelmus in Dose oder Glas', 'Nüsse, Studentenfutter, Trockenobst'],
   },
   {
     id: 'fette',
@@ -163,12 +163,10 @@ export const CATALOG = [
   }),
 
   // Fleisch & Fisch
-  f('cornedbeef', 'fleisch', 'Corned Beef / Fleischkonserven', 'kg', 0.75, { kcal: 2000, shelfMonths: 36 }),
-  f('wurstkonserven', 'fleisch', 'Wurst im Glas oder in der Dose (Leberwurst, Hausmacher)', 'kg', 0.5, {
-    kcal: 3000,
-    shelfMonths: 24,
-    source: 'extra',
-    note: 'Ersetzt Speck und Dauerwurst, die ungekühlt nur wenige Monate halten.',
+  f('cornedbeef', 'fleisch', 'Corned Beef / Fleischkonserven', 'kg', 0.25, {
+    kcal: 2000,
+    shelfMonths: 36,
+    note: 'Bewusst wenig Fleisch – das Eiweiß kommt vor allem aus Linsen, Bohnen und Kichererbsen.',
   }),
   f('fischkonserven', 'fleisch', 'Fischkonserven', 'kg', 0.5, {
     kcal: 2000,
@@ -195,10 +193,18 @@ export const CATALOG = [
     source: 'extra',
     note: 'Ergänzung, nicht Teil der offiziellen ZSV-Liste – passt zu Nudeln und Reis.',
   }),
-  f('huelsenfruechte', 'gemuese', 'Hülsenfrüchte (Bohnen, Kichererbsen, Linsen)', 'kg', 0.5, {
-    kcal: 1200,
+  f('huelsenfruechte', 'gemuese', 'Bohnen & Kichererbsen (Dose / Glas)', 'kg', 1.5, {
+    kcal: 1000,
     shelfMonths: 36,
-    note: 'Tipp: aus Dose oder Glas kaufen – vorgekocht und kalt essbar. Getrocknete brauchen 1–2 Stunden Kochzeit und viel Brennstoff.',
+    essential: true,
+    note: 'Haupt-Eiweißquelle des Vorrats. Aus Dose oder Glas kaufen – vorgekocht und kalt essbar. Getrocknete brauchen 1–2 Stunden Kochzeit und viel Brennstoff.',
+  }),
+  f('linsen', 'gemuese', 'Linsen (Dose / Glas oder rote Linsen getrocknet)', 'kg', 1, {
+    kcal: 1000,
+    shelfMonths: 24,
+    essential: true,
+    source: 'extra',
+    note: 'Menge als gekochte Linsen gerechnet: 100 g getrocknete ergeben etwa 250 g. Rote Linsen brauchen nur 10–15 Minuten Kochzeit, Linsen aus der Dose sind kalt essbar. Viel Eiweiß, Eisen und Ballaststoffe.',
   }),
   f('zwiebelgranulat', 'gemuese', 'Röstzwiebeln, Zwiebel- & Knoblauchgranulat', 'Pkg', 2, {
     scope: 'household',

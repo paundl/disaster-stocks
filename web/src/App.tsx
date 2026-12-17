@@ -7,17 +7,19 @@ import { Plan } from './pages/Plan';
 import { Warnings } from './pages/Warnings';
 import { Settings } from './pages/Settings';
 import { Setup } from './pages/Setup';
+import { Recipes } from './pages/Recipes';
 import { ArticleSheet } from './components/ArticleSheet';
 import { AddStockSheet } from './components/AddStockSheet';
 
-export type Tab = 'dashboard' | 'inventory' | 'plan' | 'warnings' | 'settings';
+export type Tab = 'dashboard' | 'inventory' | 'plan' | 'recipes' | 'warnings' | 'settings';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'dashboard', label: 'Übersicht', icon: '🛡️' },
   { id: 'inventory', label: 'Vorrat', icon: '📦' },
   { id: 'plan', label: 'Empfehlung', icon: '📋' },
-  { id: 'warnings', label: 'Hinweise', icon: '⏰' },
-  { id: 'settings', label: 'Einstellungen', icon: '⚙️' },
+  { id: 'recipes', label: 'Rezepte', icon: '🍳' },
+  { id: 'warnings', label: 'Aufgaben', icon: '✅' },
+  { id: 'settings', label: 'Mehr', icon: '⚙️' },
 ];
 
 function Shell() {
@@ -89,6 +91,7 @@ function Shell() {
             {tab === 'dashboard' && <Dashboard go={go} openArticle={setArticleId} />}
             {tab === 'inventory' && <Inventory openArticle={setArticleId} addCustom={() => setAddKey('')} />}
             {tab === 'plan' && <Plan addStock={(k) => setAddKey(k)} openArticle={setArticleId} />}
+            {tab === 'recipes' && <Recipes addStock={(k) => setAddKey(k)} />}
             {tab === 'warnings' && <Warnings openArticle={setArticleId} />}
             {tab === 'settings' && <Settings />}
           </>

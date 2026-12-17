@@ -17,6 +17,9 @@ Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine ander
 - **„Autark für X Tage“**: Berechnet aus Wasser (2,5 l/Person/Tag) und Kalorien (≈ 2.200 kcal/Person/Tag).
 - **MHD-Warnungen**: abgelaufen / läuft bald ab (Schwelle einstellbar).
 - **Rotationspläne**: z. B. *15 kg Mehl – jedes Jahr 5 kg austauschen*. Die App erinnert, wenn die Rotation fällig ist, und bucht beim Rotieren die älteste Ware aus und die frische ein (FIFO).
+- **Aufgaben zum Abhaken**: Aus MHD-Warnungen, fälligen Rotationen und **Wartungsintervallen** (z. B. Kurbelradio jährlich prüfen, Powerbank alle 3 Monate laden) entstehen Aufgaben. Bis du sie abhakst, kommt jede Woche eine Erinnerung.
+- **Rezepte ohne Strom**: 11 Gerichte aus dem Vorrat, sortiert nach „ohne Hitze“, „nur heißes Wasser“ und „kurz kochen“ (z. B. Bohnensalat mit Zwiebel, Essig und Öl). Die App zeigt, was du mit deinem Vorrat schon zubereiten kannst.
+- **Einkaufsideen** je Kategorie: Produkte, die ohne Strom funktionieren (Bohnen aus der Dose statt getrocknet, Thunfisch, Couscous …).
 - **E-Mail-Erinnerungen**: tägliche Prüfung zur eingestellten Uhrzeit, Sammel-Mail nur bei neuen Hinweisen, erneute Erinnerung nach X Tagen.
 - **Einkaufsliste**: alles, was noch fehlt – teilen oder kopieren.
 - **Sicherung**: Export/Import als JSON.

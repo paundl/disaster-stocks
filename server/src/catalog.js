@@ -34,19 +34,60 @@ export const SOURCES = [
   },
 ];
 
+// suggestions: konkrete Einkaufsideen, die ohne Strom und mit wenig oder ganz ohne Hitze funktionieren
 export const CATEGORIES = [
-  { id: 'wasser', name: 'Wasser & Getränke', icon: '💧' },
-  { id: 'getreide', name: 'Getreide & Brot', icon: '🌾' },
-  { id: 'milch', name: 'Milchprodukte', icon: '🥛' },
-  { id: 'fleisch', name: 'Fleisch & Fisch', icon: '🥫' },
-  { id: 'gemuese', name: 'Gemüse, Obst & Hülsenfrüchte', icon: '🥕' },
-  { id: 'fette', name: 'Öle & Fette', icon: '🫒' },
-  { id: 'sonstiges', name: 'Sonstige Lebensmittel', icon: '🍯' },
-  { id: 'hygiene', name: 'Hygiene', icon: '🧻' },
-  { id: 'medizin', name: 'Hausapotheke', icon: '🩹' },
-  { id: 'energie', name: 'Licht, Energie & Kochen', icon: '🔦' },
-  { id: 'dokumente', name: 'Dokumente & Bargeld', icon: '📁' },
-  { id: 'eigene', name: 'Eigene Artikel', icon: '📦' },
+  {
+    id: 'wasser',
+    name: 'Wasser & Getränke',
+    icon: '💧',
+    suggestions: ['Mineralwasser still (1,5-l-Flaschen, leicht zu tragen)', 'Saft im Tetrapak', 'Instant-Eistee- oder Iso-Pulver (in kaltem Wasser löslich)', 'Wasserkanister 10–20 l mit Hahn zum Selbstbefüllen'],
+  },
+  {
+    id: 'getreide',
+    name: 'Getreide & Brot',
+    icon: '🌾',
+    suggestions: ['Knäckebrot und Zwieback (essfertig)', 'Haferflocken (kalt einweichen statt kochen)', 'Couscous oder Bulgur (nur mit heißem Wasser übergießen)', 'Schnellkoch-Nudeln (3 Minuten statt 12) und Instant-Reis', 'Vollkornbrot in der Dose oder vakuumverpackt'],
+  },
+  {
+    id: 'milch',
+    name: 'Milchprodukte',
+    icon: '🥛',
+    suggestions: ['Milchpulver (kalt anrührbar)', 'H-Milch in kleinen Packungen (schnell aufgebraucht)', 'Hartkäse am Stück (Parmesan, Bergkäse), hält ungekühlt mehrere Tage', 'Schmelzkäse-Ecken und Streichkäse in der Tube'],
+  },
+  {
+    id: 'fleisch',
+    name: 'Fleisch, Fisch & Eiweiß',
+    icon: '🥫',
+    suggestions: ['Thunfisch in Öl (Dose) – essfertig, viel Eiweiß', 'Sardinen, Makrelen, Hering in Tomatensauce', 'Corned Beef, Frühstücksfleisch, Hühnerfleisch in der Dose', 'Kabanossi, Landjäger, Salami am Stück (ungekühlt haltbar)', 'Erdnussbutter (sehr eiweiß- und kalorienreich)'],
+  },
+  {
+    id: 'gemuese',
+    name: 'Gemüse, Obst & Hülsenfrüchte',
+    icon: '🥕',
+    suggestions: ['Bohnen, Kichererbsen, Linsen aus Dose oder Glas – vorgekocht, kalt essbar (getrocknete brauchen 1–2 h Kochzeit!)', 'Mais, Erbsen, Rote Rüben, Essiggurken, Sauerkraut im Glas', 'Zwiebeln und Knoblauch (halten kühl und dunkel Wochen)', 'Pfirsiche, Mandarinen, Apfelmus in Dose oder Glas', 'Nüsse, Studentenfutter, Trockenobst'],
+  },
+  {
+    id: 'fette',
+    name: 'Öle & Fette',
+    icon: '🫒',
+    suggestions: ['Raps- oder Olivenöl in kleinen Flaschen', 'Butterschmalz (ungekühlt monatelang haltbar)', 'Kokosfett'],
+  },
+  {
+    id: 'sonstiges',
+    name: 'Sonstige Lebensmittel',
+    icon: '🍯',
+    suggestions: ['Fertiggerichte in der Dose (Eintopf, Ravioli, Gulasch) – zur Not kalt essbar', 'Instant-Suppen und Kartoffelpüree-Pulver (nur heißes Wasser)', 'Essig, Salz, Pfeffer, Senf, Ketchup, Suppenwürfel', 'Honig, Marmelade, Schokolade, Müsliriegel', 'Lösliches Kaffeepulver und Teebeutel'],
+  },
+  { id: 'hygiene', name: 'Hygiene', icon: '🧻', suggestions: ['Feuchttücher und Desinfektionsgel (Hände waschen ohne fließendes Wasser)', 'Müllsäcke für eine Not-Toilette', 'Katzenstreu oder Sägespäne als Bindemittel für die Not-Toilette'] },
+  { id: 'medizin', name: 'Hausapotheke', icon: '🩹', suggestions: ['Elektrolyt-Pulver', 'Rezeptpflichtige Dauermedikamente für 1 Monat (mit Ärztin oder Arzt besprechen)'] },
+  {
+    id: 'energie',
+    name: 'Licht, Energie & Kochen',
+    icon: '🔦',
+    suggestions: ['Gaskocher mit Schraubkartuschen (Butan/Propan-Mix, auch bei Kälte)', 'Fondue-Brenner mit Brennpaste als Notkochstelle', 'Stirnlampe und LED-Laterne', 'Kurbelradio mit USB-Ladefunktion', 'Thermoskanne – einmal Wasser kochen, den ganzen Tag heißes Wasser'],
+  },
+  { id: 'dokumente', name: 'Dokumente & Bargeld', icon: '📁', suggestions: ['Kopien von Ausweisen, Versicherungen, Befunden in wasserdichter Mappe', 'USB-Stick mit Scans (verschlüsselt)'] },
+  { id: 'eigene', name: 'Eigene Artikel', icon: '📦', suggestions: [] },
 ];
 
 const f = (key, category, name, unit, amount, opts = {}) => ({
@@ -61,6 +102,8 @@ const f = (key, category, name, unit, amount, opts = {}) => ({
   note: opts.note ?? '',
   source: opts.source ?? 'zsv',
   essential: opts.essential ?? false,
+  maintenanceMonths: opts.maintenanceMonths ?? null,
+  maintenanceText: opts.maintenanceText ?? '',
 });
 
 export const CATALOG = [
@@ -73,6 +116,8 @@ export const CATALOG = [
   }),
   f('saft', 'wasser', 'Frucht- und Gemüsesäfte', 'l', 7, { kcal: 450, shelfMonths: 12 }),
   f('wasseraufbereitung', 'wasser', 'Wasserentkeimungstabletten (z. B. Micropur)', 'Pkg', 1, {
+    maintenanceMonths: 12,
+    maintenanceText: 'Ablaufdatum prüfen, Packung unbeschädigt?',
     scope: 'household',
     shelfMonths: 60,
     source: 'lzsv',
@@ -113,7 +158,17 @@ export const CATALOG = [
     source: 'extra',
     note: 'Ergänzung, nicht Teil der offiziellen ZSV-Liste – passt zu Nudeln und Reis.',
   }),
-  f('huelsenfruechte', 'gemuese', 'Hülsenfrüchte (getrocknet oder Dose)', 'kg', 0.5, { kcal: 3300, shelfMonths: 24 }),
+  f('huelsenfruechte', 'gemuese', 'Hülsenfrüchte (Bohnen, Kichererbsen, Linsen)', 'kg', 0.5, {
+    kcal: 1200,
+    shelfMonths: 36,
+    note: 'Tipp: aus Dose oder Glas kaufen – vorgekocht und kalt essbar. Getrocknete brauchen 1–2 Stunden Kochzeit und viel Brennstoff.',
+  }),
+  f('zwiebeln', 'gemuese', 'Zwiebeln & Knoblauch', 'kg', 0.5, {
+    kcal: 400,
+    shelfMonths: 3,
+    source: 'extra',
+    note: 'Ergänzung der App – geben kalten Gerichten wie Bohnensalat Geschmack. Kühl und dunkel lagern.',
+  }),
   f('salate', 'gemuese', 'Salate im Glas', 'kg', 1, { kcal: 200, shelfMonths: 24 }),
   f('obstkonserven', 'gemuese', 'Obstkonserven', 'kg', 1, { kcal: 700, shelfMonths: 24 }),
   f('trockenfruechte', 'gemuese', 'Trockenfrüchte', 'kg', 0.5, { kcal: 2800, shelfMonths: 12 }),
@@ -158,38 +213,50 @@ export const CATALOG = [
 
   // Hausapotheke
   f('medikamente', 'medizin', 'Persönliche Medikamente (Vorrat für 1 Monat)', 'Pkg', null, {
+    maintenanceMonths: 6,
+    maintenanceText: 'Ablaufdaten prüfen, verbrauchte Medikamente nachbesorgen.',
     scope: 'household',
     essential: true,
     note: 'Dauermedikation für mindestens einen Monat.',
   }),
-  f('erstehilfe', 'medizin', 'Erste-Hilfe-Set / Verbandmaterial', 'Stk', 1, { scope: 'household', shelfMonths: 60, source: 'lzsv' }),
+  f('erstehilfe', 'medizin', 'Erste-Hilfe-Set / Verbandmaterial', 'Stk', 1, { scope: 'household', shelfMonths: 60, source: 'lzsv', maintenanceMonths: 12, maintenanceText: 'Vollständigkeit und Ablaufdaten prüfen (Pflaster, Kompressen, Desinfektion).' }),
   f('schmerzmittel', 'medizin', 'Schmerz- und Fiebermittel', 'Pkg', 1, { scope: 'household', shelfMonths: 36, source: 'lzsv' }),
   f('durchfall', 'medizin', 'Mittel gegen Durchfall & Elektrolyte', 'Pkg', 1, { scope: 'household', shelfMonths: 36, source: 'lzsv' }),
   f('desinfektion', 'medizin', 'Haut- und Wunddesinfektion', 'Stk', 1, { scope: 'household', shelfMonths: 36, source: 'lzsv' }),
   f('thermometer', 'medizin', 'Fieberthermometer & Pinzette', 'Stk', 1, { scope: 'household', source: 'lzsv' }),
 
   // Licht, Energie & Kochen
-  f('taschenlampe', 'energie', 'Taschenlampe / Kurbellampe', 'Stk', 1, { scope: 'personFix', source: 'oegv' }),
-  f('batterien', 'energie', 'Reservebatterien', 'Stk', 8, { scope: 'household', shelfMonths: 60, source: 'oegv' }),
-  f('radio', 'energie', 'Kurbel- oder Batterieradio (Ö3/ORF-Krisenfunk)', 'Stk', 1, { scope: 'household', essential: true, source: 'oegv' }),
+  f('taschenlampe', 'energie', 'Taschenlampe / Kurbellampe', 'Stk', 1, { scope: 'personFix', source: 'oegv', maintenanceMonths: 6, maintenanceText: 'Einschalten, Kurbel bzw. Akku testen, Batterien tauschen.' }),
+  f('batterien', 'energie', 'Reservebatterien', 'Stk', 8, { scope: 'household', shelfMonths: 60, source: 'oegv', maintenanceMonths: 12, maintenanceText: 'Ablaufdatum und Ladezustand prüfen, ausgelaufene entsorgen.' }),
+  f('radio', 'energie', 'Kurbel- oder Batterieradio (Ö3/ORF-Krisenfunk)', 'Stk', 1, {
+    scope: 'household',
+    essential: true,
+    source: 'oegv',
+    maintenanceMonths: 12,
+    maintenanceText: 'Kurbeln bzw. Batterien einlegen, Ö3/Ö1 empfangen? Akku einmal voll laden.',
+  }),
   f('kerzen', 'energie', 'Kerzen & Feuerzeug / Zünder', 'Pkg', 1, { scope: 'household', source: 'oegv' }),
   f('kocher', 'energie', 'Notkochstelle (Camping-/Gaskocher)', 'Stk', 1, {
+    maintenanceMonths: 12,
+    maintenanceText: 'Im Freien Probe kochen, Dichtungen und Zündung prüfen, Kartuschen zählen.',
     scope: 'household',
     essential: true,
     source: 'oegv',
     note: 'Nie in Innenräumen ohne Freigabe des Herstellers verwenden – Kohlenmonoxid!',
   }),
   f('brennstoff', 'energie', 'Brennstoff (Gaskartuschen / Brennpaste)', 'Stk', 4, { scope: 'household', shelfMonths: 60 }),
-  f('powerbank', 'energie', 'Powerbank / Solarladegerät', 'Stk', 1, { scope: 'household' }),
+  f('powerbank', 'energie', 'Powerbank / Solarladegerät', 'Stk', 1, { scope: 'household', maintenanceMonths: 3, maintenanceText: 'Voll aufladen – Akkus entladen sich mit der Zeit.' }),
   f('decken', 'energie', 'Warme Decken / Schlafsäcke', 'Stk', 1, { scope: 'personFix', source: 'oegv' }),
 
   // Dokumente & Bargeld
   f('bargeld', 'dokumente', 'Bargeld in kleinen Scheinen', '€', 100, {
+    maintenanceMonths: 12,
+    maintenanceText: 'Betrag kontrollieren – reicht er noch für zwei Wochen Einkauf?',
     scope: 'personFix',
     source: 'oegv',
     note: 'Etwa der doppelte Wocheneinkauf, bis zu 100 € pro Person.',
   }),
-  f('dokumentenmappe', 'dokumente', 'Dokumentenmappe (wasserdicht)', 'Stk', 1, { scope: 'household', source: 'lzsv' }),
+  f('dokumentenmappe', 'dokumente', 'Dokumentenmappe (wasserdicht)', 'Stk', 1, { scope: 'household', source: 'lzsv', maintenanceMonths: 12, maintenanceText: 'Kopien aktuell? Neue Ausweise, Polizzen, Befunde ergänzen.' }),
   f('notfallnummern', 'dokumente', 'Liste mit Notrufnummern & Kontakten', 'Stk', 1, { scope: 'household', source: 'lzsv' }),
 ];
 

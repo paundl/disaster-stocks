@@ -69,6 +69,27 @@ const MIGRATIONS = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  `
+  ALTER TABLE articles ADD COLUMN maintenance_interval_days INTEGER;
+  ALTER TABLE articles ADD COLUMN maintenance_text TEXT NOT NULL DEFAULT '';
+  ALTER TABLE articles ADD COLUMN last_maintenance_at TEXT;
+  CREATE TABLE tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key TEXT NOT NULL UNIQUE,
+    type TEXT NOT NULL,
+    article_id INTEGER REFERENCES articles(id) ON DELETE CASCADE,
+    batch_id INTEGER,
+    title TEXT NOT NULL,
+    text TEXT NOT NULL DEFAULT '',
+    severity TEXT NOT NULL DEFAULT 'info',
+    due_date TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    done_at TEXT,
+    done_note TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX idx_tasks_status ON tasks(status);
+  `,
 ];
 
 export function openDb(file) {

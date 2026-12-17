@@ -5,6 +5,8 @@ import crypto from 'node:crypto';
 import { CATALOG, CATEGORIES, SOURCES, CHILD_FACTOR } from './catalog.js';
 import { getSettings, saveSettings } from './db.js';
 import * as stock from './stock.js';
+import * as tasks from './tasks.js';
+import { recipesWithAvailability } from './recipes.js';
 import { runNotifications, sendTestMail, smtpConfig, lastRuns } from './notify.js';
 
 const VERSION = process.env.APP_VERSION || '1.0.0';
@@ -55,7 +57,11 @@ export function createApp(db, { token = process.env.APP_TOKEN, publicDir } = {})
   app.put('/api/settings', h((req) => saveSettings(db, sanitizeSettings(req.body))));
 
   app.get('/api/overview', h(() => stock.overview(db)));
-  app.get('/api/warnings', h(() => stock.warnings(db)));
+  app.get('/api/warnings', h(() => tasks.openTasks(db)));
+  app.get('/api/tasks', h(() => ({ open: tasks.openTasks(db), done: tasks.doneTasks(db) })));
+  app.post('/api/tasks/:id/done', h((req) => tasks.completeTask(db, id(req), req.body ?? {})));
+  app.post('/api/tasks/:id/reopen', h((req) => tasks.reopenTask(db, id(req))));
+  app.get('/api/recipes', h(() => recipesWithAvailability(stock.listArticles(db))));
   app.get('/api/shopping-list', h(() => stock.shoppingList(db)));
   app.get('/api/history', h(() => stock.history(db)));
 

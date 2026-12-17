@@ -107,13 +107,16 @@ export function NumberInput({
   required?: boolean;
 }) {
   return (
+    // Textfeld statt type=number, damit auch das österreichische Komma (0,5) funktioniert
     <input
-      type="number"
-      inputMode="decimal"
-      step={step}
-      min={min}
+      type="text"
+      inputMode={step === '1' ? 'numeric' : 'decimal'}
+      data-min={min}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => {
+        const v = e.target.value.replace(/[^0-9.,]/g, '');
+        if (/^\d*([.,]\d*)?$/.test(v)) onChange(v);
+      }}
       {...rest}
     />
   );

@@ -20,6 +20,7 @@ export interface Category {
   id: string;
   name: string;
   icon: string;
+  suggestions: string[];
 }
 
 export interface Source {
@@ -61,6 +62,10 @@ export interface Batch {
 export interface Article {
   id: number;
   catalogKey: string | null;
+  maintenanceIntervalDays: number | null;
+  maintenanceText: string;
+  lastMaintenanceAt: string | null;
+  maintenanceDue: string | null;
   name: string;
   category: string;
   unit: string;
@@ -86,14 +91,47 @@ export interface Article {
 }
 
 export interface Warning {
+  id: number;
   key: string;
-  type: 'expired' | 'expiring' | 'rotation';
+  type: 'expired' | 'expiring' | 'rotation' | 'maintenance';
   severity: 'danger' | 'warning' | 'info';
   articleId: number;
-  batchId?: number;
+  batchId: number | null;
   title: string;
   text: string;
   date: string;
+  status: 'open' | 'done' | 'resolved';
+  createdAt: string;
+  doneAt: string | null;
+  doneNote: string;
+}
+
+export interface RecipeIngredient {
+  key: string | null;
+  label: string;
+  amount: string;
+  optional: boolean;
+  available: boolean | null;
+}
+
+export interface Recipe {
+  id: string;
+  name: string;
+  heat: 'kalt' | 'heisswasser' | 'kocher';
+  minutes: number;
+  protein: string;
+  tags: string[];
+  intro: string;
+  ingredients: RecipeIngredient[];
+  steps: string[];
+  missing: string[];
+  cookable: boolean;
+}
+
+export interface RecipeData {
+  heat: Record<Recipe['heat'], { label: string; icon: string; text: string }>;
+  tips: string[];
+  recipes: Recipe[];
 }
 
 export interface OverviewItem {
@@ -206,6 +244,10 @@ export const api = {
   deleteBatch: (id: number) => request<Article>('DELETE', `/batches/${id}`),
   consume: (id: number, amount: number) => request<Article>('POST', `/articles/${id}/consume`, { amount }),
   rotate: (id: number, r: Record<string, unknown>) => request<Article>('POST', `/articles/${id}/rotate`, r),
+  tasks: () => request<{ open: Warning[]; done: Warning[] }>('GET', '/tasks'),
+  completeTask: (id: number, body: { note?: string; removeBatch?: boolean } = {}) => request<Warning>('POST', `/tasks/${id}/done`, body),
+  reopenTask: (id: number) => request<Warning>('POST', `/tasks/${id}/reopen`),
+  recipes: () => request<RecipeData>('GET', '/recipes'),
   notifyStatus: () => request<NotifyStatus>('GET', '/notify/status'),
   testMail: () => request<{ to: string; warnings: number }>('POST', '/notify/test'),
   runNotify: () => request<{ sent: boolean; reason?: string; warnings?: number }>('POST', '/notify/run'),

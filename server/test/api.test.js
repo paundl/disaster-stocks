@@ -109,3 +109,61 @@ test('Export und Import', async () => {
   assert.equal(arts[0].total, 12);
   close();
 });
+
+test('Wartungsaufgabe: erscheint, wird wöchentlich erinnert und verschwindet nach dem Abhaken', async () => {
+  const { db, call, close } = await setup();
+  const sent = [];
+  setTransport({ sendMail: async (m) => sent.push(m) });
+  await call('PUT', '/settings', { notifyEmail: 'test@example.org', notifyEnabled: true, renotifyDays: 7 });
+  const radio = (await call('POST', '/articles', { catalogKey: 'radio', lastMaintenanceAt: addDays(today(), -370), batch: { quantity: 1 } })).body;
+  assert.equal(radio.maintenanceIntervalDays, 365);
+  let t = (await call('GET', '/tasks')).body;
+  const task = t.open.find((x) => x.type === 'maintenance');
+  assert.ok(task, 'Wartungsaufgabe fehlt');
+  assert.match(task.title, /Kurbel/);
+
+  assert.equal((await runNotifications(db, { force: true })).sent, true);
+  assert.equal((await runNotifications(db, { force: true })).sent, false);
+  // eine Woche später ohne Abhaken → erneute Erinnerung
+  db.prepare("UPDATE notifications SET last_sent_at = ?").run(addDays(today(), -7));
+  assert.equal((await runNotifications(db, { force: true })).sent, true);
+
+  await call('POST', `/tasks/${task.id}/done`, {});
+  t = (await call('GET', '/tasks')).body;
+  assert.ok(!t.open.some((x) => x.type === 'maintenance'));
+  assert.equal(t.done[0].id, task.id);
+  const a = (await call('GET', `/articles/${radio.id}`)).body;
+  assert.equal(a.lastMaintenanceAt, today());
+  close();
+});
+
+test('MHD-Aufgabe: Abhaken mit Ausbuchen, automatische Erledigung beim Verbrauch', async () => {
+  const { call, close } = await setup();
+  const w = (await call('POST', '/articles', { catalogKey: 'wasser', batch: { quantity: 12, bestBefore: addDays(today(), 10) } })).body;
+  await call('POST', `/articles/${w.id}/batches`, { quantity: 6, bestBefore: addDays(today(), 400) });
+  let open = (await call('GET', '/tasks')).body.open;
+  const task = open.find((x) => x.type === 'expiring');
+  await call('POST', `/tasks/${task.id}/done`, { removeBatch: true });
+  const a = (await call('GET', `/articles/${w.id}`)).body;
+  assert.equal(a.total, 6);
+
+  const r = (await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 1, bestBefore: addDays(today(), 5) } })).body;
+  open = (await call('GET', '/tasks')).body.open;
+  assert.ok(open.some((x) => x.articleId === r.id));
+  await call('POST', `/articles/${r.id}/consume`, { amount: 1 });
+  const t = (await call('GET', '/tasks')).body;
+  assert.ok(!t.open.some((x) => x.articleId === r.id));
+  assert.equal(t.done.find((x) => x.articleId === r.id).status, 'resolved');
+  close();
+});
+
+test('Rezepte zeigen, was mit dem Vorrat kochbar ist', async () => {
+  const { call, close } = await setup();
+  let res = (await call('GET', '/recipes')).body;
+  assert.ok(res.recipes.length >= 10);
+  assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, false);
+  for (const k of ['huelsenfruechte', 'zwiebeln', 'essig', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
+  res = (await call('GET', '/recipes')).body;
+  assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, true);
+  close();
+});

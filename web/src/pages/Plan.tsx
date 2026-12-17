@@ -54,7 +54,8 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
           {o.persons.adults} Erwachsene{o.persons.children ? ` + ${o.persons.children} ${o.persons.children === 1 ? 'Kind' : 'Kinder'}` : ''}
         </strong>{' '}
         und <strong>{o.targetDays} Tage</strong>. Kinder zählen bei Lebensmitteln mit {Math.round(catalog.childFactor * 100)} %. Tippe auf
-        einen Artikel, um ihn einzulagern.
+        einen Artikel, um ihn einzulagern. Unter jeder Kategorie findest du Einkaufsideen, die ohne Strom funktionieren, und unter{' '}
+        <strong>Rezepte</strong>, was du daraus machst.
       </p>
       <label className="switch-row">
         <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
@@ -103,6 +104,16 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
                 </li>
               ))}
             </ul>
+            {c.suggestions?.length > 0 && (
+              <details className="ideas">
+                <summary>💡 Einkaufsideen (wenig oder keine Hitze nötig)</summary>
+                <ul>
+                  {c.suggestions.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </section>
         );
       })}

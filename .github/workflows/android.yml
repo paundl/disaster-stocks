@@ -26,11 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Android-SDK ist auf ubuntu-latest vorinstalliert (ANDROID_HOME)
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
 
       - name: Version bestimmen
         id: version

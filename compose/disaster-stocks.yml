@@ -8,12 +8,12 @@ services:
     restart: unless-stopped
     networks:
       br0:
-        ipv4_address: 192.168.178.51     # feste IP im Heimnetz (bitte freie Adresse wählen). Webseite/API: http://<diese-ip>:8080/
+        ipv4_address: 192.168.178.53     # feste IP im Heimnetz (bitte freie Adresse wählen). Webseite/API: http://<diese-ip>:8080/
     environment:
       TZ: Europe/Vienna                  # bestimmt, was "heute" ist und wann die tägliche Prüfung läuft
       DS_BACKUP_KEEP: "14"               # tägliche Sicherung nach /data/backups, 14 Tage behalten (0 = aus)
       APP_TOKEN: "BITTE-AENDERN"         # Zugangs-Token für Webseite und Android-App
-      PUBLIC_URL: "http://192.168.178.51:8080"   # Link zur App in den Erinnerungs-Mails
+      PUBLIC_URL: "http://192.168.178.53:8080"   # Link zur App in den Erinnerungs-Mails
       # Mailserver für die Erinnerungen (MHD, Rotation, Wartung). Empfänger stellst du in der App ein.
       SMTP_HOST: ""                      # z. B. smtp.gmail.com
       SMTP_PORT: "587"

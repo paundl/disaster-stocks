@@ -1,6 +1,8 @@
 // Wichtige Zivilschutz-Infos für Österreich. Bewusst statisch im App-Bundle, damit die Seite
 // auch ohne Verbindung zum Server (z. B. im Blackout) funktioniert.
 
+import { Icon } from '../components/ui';
+
 const SIRENS = [
   {
     name: 'Warnung',
@@ -75,7 +77,9 @@ export function Info() {
       </p>
 
       <section className="card">
-        <h2>📣 Sirenensignale</h2>
+        <h2 className="title-icon">
+          <Icon name="campaign" /> Sirenensignale
+        </h2>
         <div className="info-list">
           {SIRENS.map((s) => (
             <div key={s.name} className={`info-item siren-${s.tone}`}>
@@ -97,7 +101,9 @@ export function Info() {
       </section>
 
       <section className="card">
-        <h2>☎️ Notrufnummern</h2>
+        <h2 className="title-icon">
+          <Icon name="call" /> Notrufnummern
+        </h2>
         <div className="info-list">
           {NUMBERS.map((n) => (
             <a key={n.nr} className="info-item phone" href={`tel:${n.tel ?? n.nr}`}>
@@ -113,7 +119,9 @@ export function Info() {
       </section>
 
       <section className="card">
-        <h2>📱 AT-Alert – Warnungen aufs Handy</h2>
+        <h2 className="title-icon">
+          <Icon name="notifications_active" /> AT-Alert – Warnungen aufs Handy
+        </h2>
         <p className="small">
           Behörden warnen per Cell Broadcast direkt aufs Handy, ohne App und ohne Anmeldung. Warnungen kommen an, wenn du dich im betroffenen
           Gebiet aufhältst. AT-Alert ergänzt die Sirenen, ersetzt sie aber nicht.
@@ -133,7 +141,9 @@ export function Info() {
       </section>
 
       <section className="card">
-        <h2>🔌 Verhalten bei Blackout</h2>
+        <h2 className="title-icon">
+          <Icon name="power_off" /> Verhalten bei Blackout
+        </h2>
         <ul className="info-bullets">
           {BLACKOUT.map((b) => (
             <li key={b}>{b}</li>

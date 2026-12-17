@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { expiryLabel, expiryTone, fmtDate, fmtNum } from '../api';
 import { useStore } from '../store';
-import { Badge, Bar, Empty } from '../components/ui';
+import { Badge, Bar, Empty, Icon } from '../components/ui';
 
 export function Inventory({ openArticle, addCustom }: { openArticle: (id: number) => void; addCustom: () => void }) {
   const { articles, catalog, overview } = useStore();
@@ -39,12 +39,15 @@ export function Inventory({ openArticle, addCustom }: { openArticle: (id: number
     <div className="page">
       <div className="page-head">
         <h1 className="page-title">Mein Vorrat</h1>
-        <button className="btn primary" onClick={addCustom}>
-          ＋ Eigener Artikel
+        <button className="btn primary fab" onClick={addCustom}>
+          <Icon name="add" /> Eigener Artikel
         </button>
       </div>
       <div className="toolbar">
-        <input className="search" placeholder="Suchen …" value={q} onChange={(e) => setQ(e.target.value)} />
+        <label className="search">
+          <Icon name="search" />
+          <input placeholder="Vorrat durchsuchen" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Suchen" />
+        </label>
         <select value={loc} onChange={(e) => setLoc(e.target.value)}>
           <option value="">Alle Lagerorte</option>
           {locations.map((l) => (
@@ -58,7 +61,7 @@ export function Inventory({ openArticle, addCustom }: { openArticle: (id: number
       </div>
 
       {articles.length === 0 && (
-        <Empty icon="📦" title="Noch nichts eingelagert">
+        <Empty icon="inventory_2" title="Noch nichts eingelagert">
           <p className="muted">Starte über die Empfehlung – dort siehst du, was für deinen Haushalt empfohlen wird.</p>
         </Empty>
       )}
@@ -71,7 +74,11 @@ export function Inventory({ openArticle, addCustom }: { openArticle: (id: number
               <button key={a.id} className="article card" onClick={() => openArticle(a.id)}>
                 <div className="article-top">
                   <strong>{a.name}</strong>
-                  {a.rotationDue && <span title="Rotationsplan aktiv">⟳</span>}
+                  {a.rotationDue && (
+                    <span title="Rotationsplan aktiv" className="muted">
+                      <Icon name="autorenew" size={20} />
+                    </span>
+                  )}
                 </div>
                 <div className="article-qty">
                   {fmtNum(a.usable)} <small>{a.unit}</small>

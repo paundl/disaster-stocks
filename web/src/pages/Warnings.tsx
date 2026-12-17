@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, fmtDate, type Warning } from '../api';
 import { useStore } from '../store';
-import { Empty, Sheet } from '../components/ui';
+import { Empty, Icon, Sheet, type IconName } from '../components/ui';
 
-const ICON = { expired: '⛔', expiring: '⏳', rotation: '⟳', maintenance: '🔧' } as const;
+const ICON: Record<Warning['type'], IconName> = { expired: 'error', expiring: 'hourglass_bottom', rotation: 'autorenew', maintenance: 'build' };
 
 /** Bestätigungsdialog: bei MHD-Aufgaben kann die Charge gleich ausgebucht werden. */
 function DoneSheet({ task, onClose }: { task: Warning; onClose: () => void }) {
@@ -35,7 +35,9 @@ function DoneSheet({ task, onClose }: { task: Warning; onClose: () => void }) {
     <Sheet title="Aufgabe erledigt?" onClose={onClose}>
       <div className="form">
         <div className={`warn tone-${task.severity}`}>
-          <span className="warn-icon">{ICON[task.type]}</span>
+          <span className="warn-icon">
+            <Icon name={ICON[task.type]} />
+          </span>
           <div>
             <strong>{task.title}</strong>
             <div className="small">{task.text}</div>
@@ -44,14 +46,14 @@ function DoneSheet({ task, onClose }: { task: Warning; onClose: () => void }) {
         <p className="muted small">Bestätige: {label}. Bis du abhakst, erinnert dich die App jede Woche per E-Mail.</p>
         {isExpiry && task.batchId && (
           <label className="switch-row">
-            <input type="checkbox" checked={removeBatch} onChange={(e) => setRemoveBatch(e.target.checked)} />
+            <input type="checkbox" role="switch" className="switch" checked={removeBatch} onChange={(e) => setRemoveBatch(e.target.checked)} />
             <span>Betroffene Charge aus dem Bestand ausbuchen</span>
           </label>
         )}
         {task.type === 'maintenance' && <p className="muted small">Die nächste Überprüfung wird ab heute neu berechnet.</p>}
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz (optional), z. B. Batterien getauscht" />
         <button className="btn primary block" onClick={submit} disabled={busy}>
-          ✓ Als erledigt abhaken
+          <Icon name="check" /> Als erledigt abhaken
         </button>
       </div>
     </Sheet>
@@ -65,18 +67,16 @@ export function WarningList({ warnings, openArticle }: { warnings: Warning[]; op
       <ul className="warn-list">
         {warnings.map((w) => (
           <li key={w.key} className={`warn tone-${w.severity}`}>
-            <button className="check" aria-label="Als erledigt abhaken" onClick={() => setDone(w)}>
-              <span>✓</span>
-            </button>
-            <div onClick={() => openArticle(w.articleId)} className="warn-main">
-              <strong>
-                {ICON[w.type]} {w.title}
-              </strong>
-              <div className="small">{w.text}</div>
-            </div>
-            <span className="chev" onClick={() => openArticle(w.articleId)}>
-              ›
+            <span className="warn-icon">
+              <Icon name={ICON[w.type]} />
             </span>
+            <div onClick={() => openArticle(w.articleId)} className="warn-main">
+              <strong>{w.title}</strong>
+              <div className="small muted">{w.text}</div>
+            </div>
+            <button className="check" aria-label="Als erledigt abhaken" title="Als erledigt abhaken" onClick={() => setDone(w)}>
+              <Icon name="check" />
+            </button>
           </li>
         ))}
       </ul>
@@ -110,11 +110,11 @@ export function Warnings({ openArticle }: { openArticle: (id: number) => void })
       <h1 className="page-title">Aufgaben</h1>
       <p className="muted">
         Aus MHD-Warnungen ({overview?.settings.warnDays ?? 30} Tage vorher), fälligen Rotationen und Wartungsintervallen (z. B. Kurbelradio prüfen)
-        entstehen Aufgaben. Hake sie mit ✓ ab, sobald du sie erledigt hast. Bis dahin erinnert dich die App alle{' '}
+        entstehen Aufgaben. Hake sie mit dem Häkchen ab, sobald du sie erledigt hast. Bis dahin erinnert dich die App alle{' '}
         {overview?.settings.renotifyDays ?? 7} Tage per E-Mail.
       </p>
       {list.length === 0 && (
-        <Empty icon="✅" title="Alles erledigt">
+        <Empty icon="task_alt" title="Alles erledigt">
           <p className="muted">Keine offenen Aufgaben. Nichts läuft bald ab, und keine Wartung ist fällig.</p>
         </Empty>
       )}
@@ -122,9 +122,10 @@ export function Warnings({ openArticle }: { openArticle: (id: number) => void })
         .filter(([, l]) => l.length)
         .map(([title, l]) => (
           <section key={title} className="card">
-            <h2>
-              {title} <span className="muted">({l.length})</span>
-            </h2>
+            <div className="card-head">
+              <h2>{title}</h2>
+              <span className="count">{l.length}</span>
+            </div>
             <WarningList warnings={l} openArticle={openArticle} />
           </section>
         ))}
@@ -132,7 +133,7 @@ export function Warnings({ openArticle }: { openArticle: (id: number) => void })
         <section className="card">
           <div className="card-head">
             <h2>Erledigt</h2>
-            <button className="link" onClick={() => setShowDone(!showDone)}>
+            <button className="btn ghost" onClick={() => setShowDone(!showDone)}>
               {showDone ? 'ausblenden' : `anzeigen (${doneList.length})`}
             </button>
           </div>
@@ -140,7 +141,9 @@ export function Warnings({ openArticle }: { openArticle: (id: number) => void })
             <ul className="done-list">
               {doneList.map((t) => (
                 <li key={t.id}>
-                  <span>{t.status === 'done' ? '✅' : '☑️'}</span>
+                  <span className="done-icon">
+                    <Icon name="check_circle" filled />
+                  </span>
                   <div>
                     <div>{t.title}</div>
                     <div className="muted small">
@@ -149,8 +152,8 @@ export function Warnings({ openArticle }: { openArticle: (id: number) => void })
                     </div>
                   </div>
                   {t.status === 'done' && (
-                    <button className="link small" onClick={() => reopen(t.id)}>
-                      rückgängig
+                    <button className="btn ghost small-btn" onClick={() => reopen(t.id)}>
+                      <Icon name="undo" size={18} /> Rückgängig
                     </button>
                   )}
                 </li>

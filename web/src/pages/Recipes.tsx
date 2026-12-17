@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Recipe, type RecipeData } from '../api';
 import { useStore } from '../store';
-import { Badge } from '../components/ui';
+import { Badge, Icon } from '../components/ui';
 
 type Filter = 'alle' | 'kochbar' | Recipe['heat'];
 
@@ -19,7 +19,7 @@ export function Recipes({ addStock }: { addStock: (key: string) => void }) {
   const list = data.recipes.filter((r) => (filter === 'alle' ? true : filter === 'kochbar' ? r.cookable : r.heat === filter));
   const chips: [Filter, string][] = [
     ['alle', 'Alle'],
-    ['kochbar', `✓ Mit meinem Vorrat (${data.recipes.filter((r) => r.cookable).length})`],
+    ['kochbar', `Mit meinem Vorrat (${data.recipes.filter((r) => r.cookable).length})`],
     ['kalt', `${data.heat.kalt.icon} ${data.heat.kalt.label}`],
     ['heisswasser', `${data.heat.heisswasser.icon} ${data.heat.heisswasser.label}`],
     ['kocher', `${data.heat.kocher.icon} ${data.heat.kocher.label}`],
@@ -34,7 +34,8 @@ export function Recipes({ addStock }: { addStock: (key: string) => void }) {
       </p>
       <div className="chips">
         {chips.map(([id, label]) => (
-          <button key={id} className={`chip ${filter === id ? 'active' : ''}`} onClick={() => setFilter(id)}>
+          <button key={id} className={`chip ${filter === id ? 'active' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+            {filter === id && <Icon name="check" size={18} />}
             {label}
           </button>
         ))}
@@ -48,21 +49,29 @@ export function Recipes({ addStock }: { addStock: (key: string) => void }) {
             <article key={r.id} className="card recipe">
               <div className="recipe-head">
                 <h2>{r.name}</h2>
-                {r.cookable ? <Badge tone="ok">✓ alles da</Badge> : <Badge tone="warning">fehlt {r.missing.length}</Badge>}
+                {r.cookable ? <Badge tone="ok">alles da</Badge> : <Badge tone="warning">fehlt {r.missing.length}</Badge>}
               </div>
               <div className="recipe-meta">
                 <Badge>
                   {h.icon} {h.label}
                 </Badge>
-                <Badge>⏱ {r.minutes} min</Badge>
-                <Badge>💪 Eiweiß {r.protein}</Badge>
+                <Badge>
+                  <Icon name="timer" size={16} /> {r.minutes} min
+                </Badge>
+                <Badge>
+                  <Icon name="fitness_center" size={16} /> Eiweiß {r.protein}
+                </Badge>
               </div>
               <p className="muted small">{r.intro}</p>
               <ul className="ing-list">
                 {r.ingredients.map((x) => (
                   <li key={x.label}>
                     <span className={x.key === null ? 'ing-opt' : x.available ? 'ing-ok' : x.optional ? 'ing-opt' : 'ing-miss'}>
-                      {x.key === null ? '•' : x.available ? '✓' : x.optional ? '○' : '✗'}
+                      <Icon
+                        size={18}
+                        name={x.key === null ? 'radio_button_unchecked' : x.available ? 'check_circle' : x.optional ? 'radio_button_unchecked' : 'cancel'}
+                        filled={x.key !== null && (x.available || !x.optional)}
+                      />
                     </span>
                     <span>
                       {x.label}
@@ -81,8 +90,9 @@ export function Recipes({ addStock }: { addStock: (key: string) => void }) {
                 ))}
               </ul>
               <p className="muted small">Mengen pro Person</p>
-              <button className="link" onClick={() => setOpen(expanded ? null : r.id)}>
-                {expanded ? 'Zubereitung ausblenden' : 'Zubereitung anzeigen →'}
+              <button className="btn ghost align-start" onClick={() => setOpen(expanded ? null : r.id)} aria-expanded={expanded}>
+                {expanded ? 'Zubereitung ausblenden' : 'Zubereitung anzeigen'}
+                <Icon name="keyboard_arrow_down" size={20} className={expanded ? 'flip' : ''} />
               </button>
               {expanded && (
                 <ol className="steps">
@@ -97,7 +107,9 @@ export function Recipes({ addStock }: { addStock: (key: string) => void }) {
       </div>
 
       <section className="card">
-        <h2>💡 Tipps für die Krisenküche</h2>
+        <h2 className="title-icon">
+          <Icon name="lightbulb" /> Tipps für die Krisenküche
+        </h2>
         <ul className="tips">
           {data.tips.map((t) => (
             <li key={t}>{t}</li>

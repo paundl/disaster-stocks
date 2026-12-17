@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fmtNum, type OverviewItem } from '../api';
 import { useStore } from '../store';
-import { Bar } from '../components/ui';
+import { Bar, Icon } from '../components/ui';
 
 export function Plan({ addStock, openArticle }: { addStock: (key: string) => void; openArticle: (id: number) => void }) {
   const { overview: o, catalog, articles, toast } = useStore();
@@ -45,7 +45,7 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
       <div className="page-head">
         <h1 className="page-title">Empfehlung</h1>
         <button className="btn" onClick={shareList} disabled={!missingItems.length}>
-          🛒 Einkaufsliste teilen
+          <Icon name="share" size={20} /> Einkaufsliste teilen
         </button>
       </div>
       <p className="muted">
@@ -58,7 +58,7 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
         <strong>Rezepte</strong>, was du daraus machst.
       </p>
       <label className="switch-row">
-        <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
+        <input type="checkbox" role="switch" className="switch" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
         <span>Nur Fehlendes anzeigen (Einkaufsliste) · {missingItems.length} Artikel</span>
       </label>
 
@@ -80,11 +80,16 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
                     <div className="plan-row">
                       <span>
                         {i.name}
-                        {i.essential && <span className="star" title="Besonders wichtig"> ★</span>}
+                        {i.essential && (
+                          <span className="star" title="Besonders wichtig">
+                            {' '}
+                            <Icon name="star" filled size={16} />
+                          </span>
+                        )}
                       </span>
                       <span className={`plan-qty ${i.required !== null && (i.missing ?? 0) === 0 ? 'done' : ''}`}>
                         {i.required === null ? (
-                          i.tracked ? '✓ vorhanden' : 'nach Bedarf'
+                          i.tracked ? 'vorhanden' : 'nach Bedarf'
                         ) : (
                           <>
                             {fmtNum(i.have)} / {fmtNum(i.required)} {i.unit}
@@ -100,13 +105,18 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
                       </div>
                     )}
                   </div>
-                  <span className="plan-add">{i.tracked ? '›' : '＋'}</span>
+                  <span className={`plan-add ${i.tracked ? '' : 'new'}`}>
+                    <Icon name={i.tracked ? 'chevron_right' : 'add'} size={20} />
+                  </span>
                 </li>
               ))}
             </ul>
             {c.suggestions?.length > 0 && (
               <details className="ideas">
-                <summary>💡 Einkaufsideen (wenig oder keine Hitze nötig)</summary>
+                <summary>
+                  <Icon name="lightbulb" size={20} /> Einkaufsideen (wenig oder keine Hitze nötig)
+                  <Icon name="keyboard_arrow_down" size={20} className="summary-chev" />
+                </summary>
                 <ul>
                   {c.suggestions.map((x) => (
                     <li key={x}>{x}</li>

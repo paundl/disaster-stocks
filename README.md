@@ -17,22 +17,21 @@ Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine ander
 - **„Autark für X Tage“**: Berechnet aus Wasser (2,5 l/Person/Tag) und Kalorien (≈ 2.200 kcal/Person/Tag).
 - **MHD-Warnungen**: abgelaufen / läuft bald ab (Schwelle einstellbar).
 - **Rotationspläne**: z. B. *15 kg Mehl – jedes Jahr 5 kg austauschen*. Die App erinnert, wenn die Rotation fällig ist, und bucht beim Rotieren die älteste Ware aus und die frische ein (FIFO).
+- **Aufgaben zum Abhaken**: Aus MHD-Warnungen, fälligen Rotationen und **Wartungsintervallen** (z. B. Kurbelradio jährlich prüfen, Powerbank alle 3 Monate laden) entstehen Aufgaben. Bis du sie abhakst, kommt jede Woche eine Erinnerung.
+- **Rezepte ohne Strom**: 11 Gerichte aus dem Vorrat, sortiert nach „ohne Hitze“, „nur heißes Wasser“ und „kurz kochen“ (z. B. Bohnensalat mit Zwiebel, Essig und Öl). Die App zeigt, was du mit deinem Vorrat schon zubereiten kannst.
+- **Einkaufsideen** je Kategorie: Produkte, die ohne Strom funktionieren (Bohnen aus der Dose statt getrocknet, Thunfisch, Couscous …).
 - **E-Mail-Erinnerungen**: tägliche Prüfung zur eingestellten Uhrzeit, Sammel-Mail nur bei neuen Hinweisen, erneute Erinnerung nach X Tagen.
 - **Einkaufsliste**: alles, was noch fehlt – teilen oder kopieren.
 - **Sicherung**: Export/Import als JSON.
-- Optionaler **Zugangs-Token**, Dark Mode, mobil und am Desktop optimiert.
+- **Anmeldung wie bei Stakeholy** (Benutzer mit Passwort, Token pro Gerät), Dark Mode, mobil und am Desktop optimiert.
 
 ## Schnellstart
 
-### unraid
+### Unraid
 
-Siehe **[docs/UNRAID.md](docs/UNRAID.md)** – kurz: Template `unraid/disaster-stocks.xml` nach `/boot/config/plugins/dockerMan/templates-user/` kopieren, unter *Docker → Add Container* auswählen, SMTP-Daten eintragen, fertig. Die App läuft dann auf `http://<unraid-ip>:8080`.
-
-### Docker / Compose
-
-```bash
-docker compose up -d   # siehe docker-compose.yml
-```
+Wie die anderen Apps: eigener Ordner `/mnt/user/wndl_applications/disaster-stocks`, eigene IP im Netz `br0`,
+tägliche Sicherung nach `backups/`. Stack `compose/disaster-stocks.yml` im Docker Compose Manager anlegen,
+*Compose Up* – Details in **[docs/UNRAID.md](docs/UNRAID.md)**.
 
 ### Android
 
@@ -42,7 +41,7 @@ Siehe **[docs/ANDROID.md](docs/ANDROID.md)** – Schlüssel erzeugen, signierte 
 
 ```bash
 # Backend (Port 8080)
-cd server && npm install && npm run dev
+cd server && npm install && DS_BOOTSTRAP_USERS="paul:test1234" npm run dev
 
 # Web-App mit Hot Reload (Port 5173, leitet /api an 8080 weiter)
 cd web && npm install && npm run dev
@@ -59,8 +58,9 @@ Voraussetzung: Node.js 22.13 oder neuer (nutzt das eingebaute `node:sqlite`, kei
 |---|---|---|
 | `PORT` | HTTP-Port | `8080` |
 | `DATA_DIR` | Ordner für die SQLite-Datenbank | `/data` (Docker) |
+| `DS_BACKUP_KEEP` | Tägliche Sicherungen in `DATA_DIR/backups` behalten, `0` = aus | `14` |
 | `TZ` | Zeitzone für die tägliche Prüfung | `Europe/Vienna` |
-| `APP_TOKEN` | Optionaler Zugangs-Token für Web und App | – |
+| `DS_BOOTSTRAP_USERS` | `name:passwort;name2:passwort2` – legt fehlende Benutzer beim Start an | – |
 | `PUBLIC_URL` | Link zur App in den E-Mails | – |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Mailserver für Warnungen | – / `587` / `false` |
 

@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { api, getServerUrl, getToken, setServerUrl, setToken } from '../api';
+import { api, getServerUrl, isNative, setServerUrl, setToken } from '../api';
 import { Field } from '../components/ui';
 
-export function ServerForm({ onConnected, needsTokenOnly = false }: { onConnected: () => void; needsTokenOnly?: boolean }) {
-  const [url, setUrl] = useState(getServerUrl() || 'http://');
-  const [token, setTok] = useState(getToken());
+/** Anmeldung wie bei Stakeholy: Benutzername + Passwort, das Token wird pro Gerät gespeichert. */
+export function Login({ onLoggedIn, reason }: { onLoggedIn: () => void; reason?: string }) {
+  const [url, setUrl] = useState(getServerUrl() || 'http://192.168.178.53:8080');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -12,14 +14,14 @@ export function ServerForm({ onConnected, needsTokenOnly = false }: { onConnecte
     e.preventDefault();
     setBusy(true);
     setErr('');
-    const base = needsTokenOnly ? getServerUrl() : url.trim().replace(/\/+$/, '');
+    const base = isNative ? url.trim().replace(/\/+$/, '') : '';
     try {
-      const h = await api.health(base, token);
-      if (!h.ok) throw new Error('Server antwortet nicht korrekt');
-      await api.checkAuth(base, token);
-      if (!needsTokenOnly) setServerUrl(base);
-      setToken(token);
-      onConnected();
+      if (isNative) await api.health(base);
+      const device = isNative ? 'Android-App' : `Web (${navigator.userAgent.includes('Mobile') ? 'Handy' : 'Browser'})`;
+      const r = await api.login(base, username, password, device);
+      if (isNative) setServerUrl(base);
+      setToken(r.token);
+      onLoggedIn();
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -28,35 +30,28 @@ export function ServerForm({ onConnected, needsTokenOnly = false }: { onConnecte
   };
 
   return (
-    <form className="form" onSubmit={submit}>
-      {!needsTokenOnly && (
-        <Field label="Server-Adresse" hint="Adresse deines unraid-Servers inkl. Port, z. B. http://192.168.1.10:8080">
-          <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoCapitalize="off" autoCorrect="off" required />
-        </Field>
-      )}
-      <Field label="Zugangs-Token" hint="Der Wert von APP_TOKEN aus dem unraid-Template. Leer lassen, wenn keiner gesetzt ist.">
-        <input value={token} onChange={(e) => setTok(e.target.value)} type="password" autoCapitalize="off" />
-      </Field>
-      {err && <p className="error">{err}</p>}
-      <button className="btn primary block" disabled={busy}>
-        {busy ? 'Verbinde …' : 'Verbinden'}
-      </button>
-    </form>
-  );
-}
-
-export function Setup({ onConnected, tokenOnly }: { onConnected: () => void; tokenOnly?: boolean }) {
-  return (
     <div className="setup">
       <div className="setup-card card">
         <img src="/icon.svg" alt="" width={72} height={72} />
         <h1>Disaster Stocks</h1>
-        <p className="muted">
-          {tokenOnly
-            ? 'Dieser Server ist geschützt. Bitte gib den Zugangs-Token ein.'
-            : 'Verbinde die App mit deinem Disaster-Stocks-Server auf unraid.'}
-        </p>
-        <ServerForm onConnected={onConnected} needsTokenOnly={tokenOnly} />
+        <p className="muted">{reason ?? 'Bitte melde dich an.'}</p>
+        <form className="form" onSubmit={submit}>
+          {isNative && (
+            <Field label="Server-Adresse" hint="Adresse deines Unraid-Servers, z. B. http://192.168.178.53:8080">
+              <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoCapitalize="off" autoCorrect="off" required />
+            </Field>
+          )}
+          <Field label="Benutzername">
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="off" autoCorrect="off" autoComplete="username" required autoFocus />
+          </Field>
+          <Field label="Passwort">
+            <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" required />
+          </Field>
+          {err && <p className="error">{err}</p>}
+          <button className="btn primary block" disabled={busy}>
+            {busy ? 'Anmelden …' : 'Anmelden'}
+          </button>
+        </form>
       </div>
     </div>
   );

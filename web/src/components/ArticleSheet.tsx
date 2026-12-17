@@ -18,6 +18,14 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
   if (mode === 'rotate') return <RotateSheet a={a} onClose={() => setMode('view')} />;
   if (mode === 'edit') return <EditSheet a={a} onClose={() => setMode('view')} onDeleted={onClose} />;
 
+  const checkedNow = async () => {
+    const task = overview?.warnings.find((w) => w.type === 'maintenance' && w.articleId === a.id);
+    if (task) await api.completeTask(task.id, { note: 'Im Artikel bestätigt' });
+    else await api.updateArticle(a.id, { lastMaintenanceAt: todayIso() });
+    await refresh();
+    toast('Überprüfung eingetragen ✓');
+  };
+
   const removeBatch = async (id: number) => {
     if (!confirm('Diese Charge wirklich löschen?')) return;
     await api.deleteBatch(id);
@@ -87,6 +95,23 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
         ))}
       </ul>
 
+      <h3 className="section-title">Wartung & Überprüfung</h3>
+      {a.maintenanceIntervalDays ? (
+        <div className="info-card">
+          <p>
+            Alle <strong>{intervalText(a.maintenanceIntervalDays)}</strong>: {a.maintenanceText || 'Funktion und Zustand prüfen.'}
+          </p>
+          <p className="muted small">
+            Zuletzt geprüft: {a.lastMaintenanceAt ? fmtDate(a.lastMaintenanceAt) : '–'} · Nächste Prüfung: {fmtDate(a.maintenanceDue)}
+          </p>
+          <button className="btn small-btn" onClick={checkedNow}>
+            ✓ Heute geprüft
+          </button>
+        </div>
+      ) : (
+        <p className="muted small">Kein Wartungsintervall. Sinnvoll für Geräte wie Kurbelradio, Lampen, Kocher oder Powerbank.</p>
+      )}
+
       <h3 className="section-title">Rotation</h3>
       {a.rotationAmount && a.rotationIntervalDays ? (
         <div className="info-card">
@@ -115,7 +140,12 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
 function intervalText(days: number) {
   if (days % 365 === 0) return days === 365 ? '12 Monate' : `${days / 365} Jahre`;
   if (days % 30 === 0) return `${days / 30} Monate`;
+  if (Math.abs(days / 30.4 - Math.round(days / 30.4)) < 0.05) return `${Math.round(days / 30.4)} Monate`;
   return `${days} Tage`;
+}
+
+function toDays(months: number) {
+  return months % 12 === 0 ? (months / 12) * 365 : Math.round(months * 30.4);
 }
 
 function ConsumeSheet({ a, onClose }: { a: Article; onClose: () => void }) {
@@ -199,6 +229,9 @@ function EditSheet({ a, onClose, onDeleted }: { a: Article; onClose: () => void;
   const [rotMonths, setRotMonths] = useState(a.rotationIntervalDays ? String(Math.round(a.rotationIntervalDays / 30.4)) : '');
   const [lastRot, setLastRot] = useState(a.lastRotationAt ?? '');
   const [kcal, setKcal] = useState(String(a.kcalPerUnit || ''));
+  const [mMonths, setMMonths] = useState(a.maintenanceIntervalDays ? String(Math.round(a.maintenanceIntervalDays / 30.4)) : '');
+  const [mText, setMText] = useState(a.maintenanceText ?? '');
+  const [mLast, setMLast] = useState(a.lastMaintenanceAt ?? '');
   const [location, setLocation] = useState(a.location ?? '');
   const [notes, setNotes] = useState(a.notes);
   const [err, setErr] = useState('');
@@ -222,9 +255,12 @@ function EditSheet({ a, onClose, onDeleted }: { a: Article; onClose: () => void;
         category,
         targetOverride: target === '' ? null : target,
         rotationAmount: rotAmount === '' ? null : rotAmount,
-        rotationIntervalDays: months > 0 ? (months % 12 === 0 ? (months / 12) * 365 : months * 30) : null,
+        rotationIntervalDays: months > 0 ? toDays(months) : null,
         lastRotationAt: lastRot || null,
         kcalPerUnit: kcal || 0,
+        maintenanceIntervalDays: Number(mMonths) > 0 ? toDays(Number(mMonths)) : null,
+        maintenanceText: mText,
+        lastMaintenanceAt: mLast || null,
         location,
         notes,
       });
@@ -284,6 +320,22 @@ function EditSheet({ a, onClose, onDeleted }: { a: Article; onClose: () => void;
           <button type="button" className="btn ghost small-btn" onClick={suggestRotation}>
             💡 Vorschlag aus Haltbarkeit berechnen
           </button>
+        </fieldset>
+
+        <fieldset className="fieldset">
+          <legend>Wartung & Überprüfung</legend>
+          <div className="grid-2">
+            <Field label="alle … Monate">
+              <NumberInput value={mMonths} onChange={setMMonths} step="1" placeholder="z. B. 12" />
+            </Field>
+            <Field label="Zuletzt geprüft">
+              <input type="date" value={mLast} onChange={(e) => setMLast(e.target.value)} />
+            </Field>
+          </div>
+          <Field label="Was ist zu tun?">
+            <input value={mText} onChange={(e) => setMText(e.target.value)} placeholder="z. B. Kurbeln, Empfang testen, Akku laden" />
+          </Field>
+          <p className="muted small">Eine Woche vor Fälligkeit entsteht eine Aufgabe, die du abhaken musst.</p>
         </fieldset>
 
         <div className="grid-2">

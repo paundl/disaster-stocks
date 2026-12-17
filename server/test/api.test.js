@@ -4,21 +4,25 @@ import { openDb } from '../src/db.js';
 import { createApp } from '../src/app.js';
 import { setTransport, runNotifications } from '../src/notify.js';
 import { addDays, today } from '../src/stock.js';
+import { bootstrapUsers } from '../src/auth.js';
 
-async function setup(opts = {}) {
+async function setup({ anonymous = false } = {}) {
   const db = openDb(':memory:');
-  const app = createApp(db, opts);
+  bootstrapUsers(db, 'paul:geheim123;christina:auch-geheim', {});
+  const app = createApp(db);
   const server = await new Promise((r) => { const s = app.listen(0, () => r(s)); });
   const base = `http://127.0.0.1:${server.address().port}/api`;
+  let token = '';
   const call = async (method, url, body, headers = {}) => {
     const res = await fetch(base + url, {
       method,
-      headers: { 'Content-Type': 'application/json', ...headers },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await res.text();
     return { status: res.status, body: text ? JSON.parse(text) : null };
   };
+  if (!anonymous) token = (await call('POST', '/auth/login', { username: 'paul', password: 'geheim123', device: 'Test' })).body.token;
   return { db, call, close: () => server.close() };
 }
 
@@ -74,11 +78,28 @@ test('Abgelaufene Ware zählt nicht und Einkaufsliste zeigt Fehlendes', async ()
   close();
 });
 
-test('Token-Schutz', async () => {
-  const { call, close } = await setup({ token: 'geheim' });
+test('Anmeldung wie bei Stakeholy: Login, Token pro Gerät, Logout, Passwort ändern', async () => {
+  const { db, call, close } = await setup({ anonymous: true });
   assert.equal((await call('GET', '/health')).status, 200);
   assert.equal((await call('GET', '/overview')).status, 401);
-  assert.equal((await call('GET', '/overview', null, { Authorization: 'Bearer geheim' })).status, 200);
+  assert.equal((await call('POST', '/auth/login', { username: 'paul', password: 'falsch' })).status, 401);
+  const login = (await call('POST', '/auth/login', { username: 'Paul', password: 'geheim123', device: 'Pixel' })).body;
+  assert.match(login.token, /^sk_/);
+  assert.equal(login.user.username, 'paul');
+  const auth = { Authorization: `Bearer ${login.token}` };
+  assert.equal((await call('GET', '/overview', null, auth)).status, 200);
+  assert.equal((await call('GET', '/me', null, auth)).body.username, 'paul');
+  assert.equal((await call('GET', '/users', null, auth)).body.length, 2);
+  // Token wird nur gehasht gespeichert
+  assert.ok(!db.prepare('SELECT token_hash FROM api_tokens').all().some((r) => r.token_hash === login.token));
+  assert.equal((await call('POST', '/me/password', { oldPassword: 'x', newPassword: 'neu12345' }, auth)).status, 400);
+  assert.equal((await call('POST', '/me/password', { oldPassword: 'geheim123', newPassword: 'neu12345' }, auth)).status, 204);
+  assert.equal((await call('POST', '/auth/login', { username: 'paul', password: 'neu12345' })).status, 200);
+  assert.equal((await call('POST', '/auth/logout', null, auth)).status, 204);
+  assert.equal((await call('GET', '/overview', null, auth)).status, 401);
+  // Bootstrap ändert bestehende Benutzer nicht
+  bootstrapUsers(db, 'paul:anderes', {});
+  assert.equal((await call('POST', '/auth/login', { username: 'paul', password: 'neu12345' })).status, 200);
   close();
 });
 
@@ -108,4 +129,79 @@ test('Export und Import', async () => {
   assert.equal(arts.length, 1);
   assert.equal(arts[0].total, 12);
   close();
+});
+
+test('Wartungsaufgabe: erscheint, wird wöchentlich erinnert und verschwindet nach dem Abhaken', async () => {
+  const { db, call, close } = await setup();
+  const sent = [];
+  setTransport({ sendMail: async (m) => sent.push(m) });
+  await call('PUT', '/settings', { notifyEmail: 'test@example.org', notifyEnabled: true, renotifyDays: 7 });
+  const radio = (await call('POST', '/articles', { catalogKey: 'radio', lastMaintenanceAt: addDays(today(), -370), batch: { quantity: 1 } })).body;
+  assert.equal(radio.maintenanceIntervalDays, 365);
+  let t = (await call('GET', '/tasks')).body;
+  const task = t.open.find((x) => x.type === 'maintenance');
+  assert.ok(task, 'Wartungsaufgabe fehlt');
+  assert.match(task.title, /Kurbel/);
+
+  assert.equal((await runNotifications(db, { force: true })).sent, true);
+  assert.equal((await runNotifications(db, { force: true })).sent, false);
+  // eine Woche später ohne Abhaken → erneute Erinnerung
+  db.prepare("UPDATE notifications SET last_sent_at = ?").run(addDays(today(), -7));
+  assert.equal((await runNotifications(db, { force: true })).sent, true);
+
+  await call('POST', `/tasks/${task.id}/done`, {});
+  t = (await call('GET', '/tasks')).body;
+  assert.ok(!t.open.some((x) => x.type === 'maintenance'));
+  assert.equal(t.done[0].id, task.id);
+  assert.equal(t.done[0].doneBy, 'paul');
+  const a = (await call('GET', `/articles/${radio.id}`)).body;
+  assert.equal(a.lastMaintenanceAt, today());
+  close();
+});
+
+test('MHD-Aufgabe: Abhaken mit Ausbuchen, automatische Erledigung beim Verbrauch', async () => {
+  const { call, close } = await setup();
+  const w = (await call('POST', '/articles', { catalogKey: 'wasser', batch: { quantity: 12, bestBefore: addDays(today(), 10) } })).body;
+  await call('POST', `/articles/${w.id}/batches`, { quantity: 6, bestBefore: addDays(today(), 400) });
+  let open = (await call('GET', '/tasks')).body.open;
+  const task = open.find((x) => x.type === 'expiring');
+  await call('POST', `/tasks/${task.id}/done`, { removeBatch: true });
+  const a = (await call('GET', `/articles/${w.id}`)).body;
+  assert.equal(a.total, 6);
+
+  const r = (await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 1, bestBefore: addDays(today(), 5) } })).body;
+  open = (await call('GET', '/tasks')).body.open;
+  assert.ok(open.some((x) => x.articleId === r.id));
+  await call('POST', `/articles/${r.id}/consume`, { amount: 1 });
+  const t = (await call('GET', '/tasks')).body;
+  assert.ok(!t.open.some((x) => x.articleId === r.id));
+  assert.equal(t.done.find((x) => x.articleId === r.id).status, 'resolved');
+  close();
+});
+
+test('Rezepte zeigen, was mit dem Vorrat kochbar ist', async () => {
+  const { call, close } = await setup();
+  let res = (await call('GET', '/recipes')).body;
+  assert.ok(res.recipes.length >= 10);
+  assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, false);
+  for (const k of ['huelsenfruechte', 'zwiebeln', 'essig', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
+  res = (await call('GET', '/recipes')).body;
+  assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, true);
+  close();
+});
+
+test('Tägliche Sicherung legt eine Kopie an und behält nur N Stück', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { backup } = await import('../src/backup.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-backup-'));
+  const db = openDb(path.join(dir, 'disaster-stocks.db'));
+  const bdir = path.join(dir, 'backups');
+  fs.mkdirSync(bdir);
+  for (const d of ['2020-01-01', '2020-01-02', '2020-01-03']) fs.writeFileSync(path.join(bdir, `disaster-stocks-${d}.db`), '');
+  const file = backup(db, bdir, 2);
+  assert.ok(fs.statSync(file).size > 0);
+  assert.equal(fs.readdirSync(bdir).length, 2);
+  fs.rmSync(dir, { recursive: true });
 });

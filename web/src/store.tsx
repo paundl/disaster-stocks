@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { api, ApiError, type Article, type Catalog, type Overview } from './api';
+import { api, ApiError, needsLogin, type Article, type Catalog, type Overview } from './api';
 
 interface Store {
   overview: Overview | null;
@@ -23,6 +23,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    if (needsLogin()) {
+      setLoading(false);
+      return;
+    }
     try {
       const [o, a, c] = await Promise.all([api.overview(), api.articles(), catalog ? Promise.resolve(catalog) : api.catalog()]);
       setOverview(o);

@@ -69,6 +69,46 @@ const MIGRATIONS = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  `
+  ALTER TABLE articles ADD COLUMN maintenance_interval_days INTEGER;
+  ALTER TABLE articles ADD COLUMN maintenance_text TEXT NOT NULL DEFAULT '';
+  ALTER TABLE articles ADD COLUMN last_maintenance_at TEXT;
+  CREATE TABLE tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key TEXT NOT NULL UNIQUE,
+    type TEXT NOT NULL,
+    article_id INTEGER REFERENCES articles(id) ON DELETE CASCADE,
+    batch_id INTEGER,
+    title TEXT NOT NULL,
+    text TEXT NOT NULL DEFAULT '',
+    severity TEXT NOT NULL DEFAULT 'info',
+    due_date TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    done_at TEXT,
+    done_note TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX idx_tasks_status ON tasks(status);
+  `,
+  `
+  CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    display_name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE api_tokens (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    label TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    last_used_at TEXT
+  );
+  ALTER TABLE history ADD COLUMN user_id INTEGER;
+  ALTER TABLE tasks ADD COLUMN done_by INTEGER;
+  `,
 ];
 
 export function openDb(file) {

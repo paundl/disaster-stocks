@@ -1,5 +1,6 @@
 import { CATALOG, CATALOG_BY_KEY, CATEGORIES, requiredAmount, effectivePersons, headcount } from './catalog.js';
 import { getSettings, tx } from './db.js';
+import { openTasks } from './tasks.js';
 
 export const KCAL_PER_PERSON_DAY = 2200; // Mittelwert aus 2.000 (Frauen) und 2.500 kcal (Männer)
 export const WATER_PER_PERSON_DAY = 2.5;
@@ -45,9 +46,17 @@ function mapArticle(row, batches, settings) {
   if (row.rotation_interval_days && row.rotation_amount) {
     rotationDue = addDays(row.last_rotation_at ?? row.created_at, row.rotation_interval_days);
   }
+  let maintenanceDue = null;
+  if (row.maintenance_interval_days) {
+    maintenanceDue = addDays(row.last_maintenance_at ?? row.created_at, row.maintenance_interval_days);
+  }
   return {
     id: row.id,
     catalogKey: row.catalog_key,
+    maintenanceIntervalDays: row.maintenance_interval_days,
+    maintenanceText: row.maintenance_text,
+    lastMaintenanceAt: row.last_maintenance_at,
+    maintenanceDue,
     name: row.name,
     category: row.category,
     unit: row.unit,
@@ -102,8 +111,9 @@ export function createArticle(db, input) {
   const res = db
     .prepare(
       `INSERT INTO articles (catalog_key, name, category, unit, kcal_per_unit, target_override,
-        rotation_amount, rotation_interval_days, last_rotation_at, location, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        rotation_amount, rotation_interval_days, last_rotation_at, location, notes,
+        maintenance_interval_days, maintenance_text, last_maintenance_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       catalog?.key ?? null,
@@ -117,6 +127,9 @@ export function createArticle(db, input) {
       input.lastRotationAt ?? null,
       input.location ?? null,
       input.notes ?? '',
+      int(input.maintenanceIntervalDays) ?? (catalog?.maintenanceMonths ? monthsToDays(catalog.maintenanceMonths) : null),
+      input.maintenanceText ?? catalog?.maintenanceText ?? '',
+      validDate(input.lastMaintenanceAt) ?? today(),
     );
   const id = Number(res.lastInsertRowid);
   if (input.batch && num(input.batch.quantity)) addBatch(db, id, input.batch);
@@ -130,6 +143,7 @@ export function updateArticle(db, id, input) {
   db.prepare(
     `UPDATE articles SET name = ?, category = ?, unit = ?, kcal_per_unit = ?, target_override = ?,
       rotation_amount = ?, rotation_interval_days = ?, last_rotation_at = ?, location = ?, notes = ?,
+      maintenance_interval_days = ?, maintenance_text = ?, last_maintenance_at = ?,
       updated_at = datetime('now') WHERE id = ?`,
   ).run(
     pick('name', 'name', (v) => String(v).trim() || existing.name),
@@ -142,6 +156,9 @@ export function updateArticle(db, id, input) {
     pick('lastRotationAt', 'last_rotation_at', (v) => v || null),
     pick('location', 'location', (v) => v || null),
     pick('notes', 'notes', (v) => v ?? ''),
+    pick('maintenanceIntervalDays', 'maintenance_interval_days', int),
+    pick('maintenanceText', 'maintenance_text', (v) => v ?? ''),
+    pick('lastMaintenanceAt', 'last_maintenance_at', (v) => validDate(v)),
     id,
   );
   return getArticle(db, id);
@@ -320,7 +337,7 @@ export function overview(db) {
     foodDays: Math.floor(foodDays * 10) / 10,
     autarkDays: Math.floor(Math.min(waterDays, foodDays) * 10) / 10,
     categories,
-    warnings: warnings(db, settings, articles),
+    warnings: openTasks(db, settings, articles),
     articleCount: articles.length,
   };
 }
@@ -383,6 +400,20 @@ export function warnings(db, settings = getSettings(db), articles = listArticles
         });
       }
     }
+    if (a.maintenanceDue) {
+      const d = daysBetween(now, a.maintenanceDue);
+      if (d <= 7) {
+        out.push({
+          key: `maintenance:${a.id}:${a.maintenanceDue}`,
+          type: 'maintenance',
+          severity: d < 0 ? 'warning' : 'info',
+          articleId: a.id,
+          title: `${a.name} überprüfen`,
+          text: `${a.maintenanceText || 'Funktion und Zustand prüfen.'} – ${d < 0 ? `überfällig seit ${-d} Tagen` : 'diese Woche fällig'} (alle ${fmtInterval(a.maintenanceIntervalDays)}).`,
+          date: a.maintenanceDue,
+        });
+      }
+    }
   }
   const order = { danger: 0, warning: 1, info: 2 };
   return out.sort((x, y) => order[x.severity] - order[y.severity] || x.date.localeCompare(y.date));
@@ -397,9 +428,15 @@ export function fmtDe(iso) {
   return `${d}.${m}.${y}`;
 }
 
+export function monthsToDays(m) {
+  return m % 12 === 0 ? (m / 12) * 365 : Math.round(m * 30.4);
+}
+
 function fmtInterval(days) {
   if (days % 365 === 0) return days === 365 ? 'Jahr' : `${days / 365} Jahre`;
   if (days % 30 === 0) return days === 30 ? 'Monat' : `${days / 30} Monate`;
+  const m = Math.round(days / 30.4);
+  if (Math.abs(days - m * 30.4) < 1) return m === 1 ? 'Monat' : `${m} Monate`;
   return `${days} Tage`;
 }
 
@@ -412,13 +449,14 @@ export function exportData(db) {
     articles: db.prepare('SELECT * FROM articles').all(),
     batches: db.prepare('SELECT * FROM batches').all(),
     history: db.prepare('SELECT * FROM history').all(),
+    tasks: db.prepare('SELECT * FROM tasks').all(),
   };
 }
 
 export function importData(db, data) {
   if (data?.format !== 'disaster-stocks') throw httpError(400, 'Keine gültige Disaster-Stocks-Sicherung');
   tx(db, () => {
-    db.exec('DELETE FROM batches; DELETE FROM history; DELETE FROM articles; DELETE FROM settings; DELETE FROM notifications;');
+    db.exec('DELETE FROM tasks; DELETE FROM batches; DELETE FROM history; DELETE FROM articles; DELETE FROM settings; DELETE FROM notifications;');
     const ins = (table, rows) => {
       for (const r of rows ?? []) {
         const cols = Object.keys(r);
@@ -428,6 +466,7 @@ export function importData(db, data) {
     ins('articles', data.articles);
     ins('batches', data.batches);
     ins('history', data.history);
+    ins('tasks', data.tasks);
     const stmt = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)');
     for (const [k, v] of Object.entries(data.settings ?? {})) stmt.run(k, JSON.stringify(v));
   });
@@ -450,7 +489,7 @@ function int(v) {
   return n === null ? null : Math.round(n);
 }
 
-function validDate(v) {
+export function validDate(v) {
   if (!v) return null;
   const s = String(v).slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw httpError(400, `Ungültiges Datum: ${v}`);

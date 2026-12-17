@@ -20,6 +20,7 @@ export interface Category {
   id: string;
   name: string;
   icon: string;
+  suggestions: string[];
 }
 
 export interface Source {
@@ -61,6 +62,10 @@ export interface Batch {
 export interface Article {
   id: number;
   catalogKey: string | null;
+  maintenanceIntervalDays: number | null;
+  maintenanceText: string;
+  lastMaintenanceAt: string | null;
+  maintenanceDue: string | null;
   name: string;
   category: string;
   unit: string;
@@ -86,14 +91,48 @@ export interface Article {
 }
 
 export interface Warning {
+  id: number;
   key: string;
-  type: 'expired' | 'expiring' | 'rotation';
+  type: 'expired' | 'expiring' | 'rotation' | 'maintenance';
   severity: 'danger' | 'warning' | 'info';
   articleId: number;
-  batchId?: number;
+  batchId: number | null;
   title: string;
   text: string;
   date: string;
+  status: 'open' | 'done' | 'resolved';
+  createdAt: string;
+  doneAt: string | null;
+  doneNote: string;
+  doneBy: string | null;
+}
+
+export interface RecipeIngredient {
+  key: string | null;
+  label: string;
+  amount: string;
+  optional: boolean;
+  available: boolean | null;
+}
+
+export interface Recipe {
+  id: string;
+  name: string;
+  heat: 'kalt' | 'heisswasser' | 'kocher';
+  minutes: number;
+  protein: string;
+  tags: string[];
+  intro: string;
+  ingredients: RecipeIngredient[];
+  steps: string[];
+  missing: string[];
+  cookable: boolean;
+}
+
+export interface RecipeData {
+  heat: Record<Recipe['heat'], { label: string; icon: string; text: string }>;
+  tips: string[];
+  recipes: Recipe[];
 }
 
 export interface OverviewItem {
@@ -155,8 +194,15 @@ export function setToken(token: string) {
   else localStorage.removeItem(LS_TOKEN);
 }
 
-export function needsServerSetup() {
-  return isNative && !getServerUrl();
+export interface User {
+  id: number;
+  username: string;
+  displayName: string;
+}
+
+/** Ohne Token (oder in der App ohne Server-Adresse) muss man sich zuerst anmelden. */
+export function needsLogin() {
+  return !getToken() || (isNative && !getServerUrl());
 }
 
 export class ApiError extends Error {
@@ -190,9 +236,12 @@ async function request<T>(method: string, path: string, body?: unknown, base = g
 }
 
 export const api = {
-  health: (base?: string, token?: string) =>
-    request<{ ok: boolean; version: string; authRequired: boolean }>('GET', '/health', undefined, base, token),
-  checkAuth: (base?: string, token?: string) => request<Settings>('GET', '/settings', undefined, base, token),
+  health: (base?: string) => request<{ ok: boolean; version: string }>('GET', '/health', undefined, base, ''),
+  login: (base: string, username: string, password: string, device: string) =>
+    request<{ token: string; user: User }>('POST', '/auth/login', { username, password, device }, base, ''),
+  logout: () => request<void>('POST', '/auth/logout'),
+  me: () => request<User>('GET', '/me'),
+  changePassword: (oldPassword: string, newPassword: string) => request<void>('POST', '/me/password', { oldPassword, newPassword }),
   catalog: () => request<Catalog>('GET', '/catalog'),
   overview: () => request<Overview>('GET', '/overview'),
   settings: () => request<Settings>('GET', '/settings'),
@@ -206,6 +255,10 @@ export const api = {
   deleteBatch: (id: number) => request<Article>('DELETE', `/batches/${id}`),
   consume: (id: number, amount: number) => request<Article>('POST', `/articles/${id}/consume`, { amount }),
   rotate: (id: number, r: Record<string, unknown>) => request<Article>('POST', `/articles/${id}/rotate`, r),
+  tasks: () => request<{ open: Warning[]; done: Warning[] }>('GET', '/tasks'),
+  completeTask: (id: number, body: { note?: string; removeBatch?: boolean } = {}) => request<Warning>('POST', `/tasks/${id}/done`, body),
+  reopenTask: (id: number) => request<Warning>('POST', `/tasks/${id}/reopen`),
+  recipes: () => request<RecipeData>('GET', '/recipes'),
   notifyStatus: () => request<NotifyStatus>('GET', '/notify/status'),
   testMail: () => request<{ to: string; warnings: number }>('POST', '/notify/test'),
   runNotify: () => request<{ sent: boolean; reason?: string; warnings?: number }>('POST', '/notify/run'),

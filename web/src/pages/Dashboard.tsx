@@ -44,10 +44,10 @@ export function Dashboard({ go, openArticle }: { go: (t: Tab) => void; openArtic
           </div>
         </div>
         <div className={`stat card tone-border-${o.warnings.some((w) => w.severity === 'danger') ? 'danger' : o.warnings.length ? 'warning' : 'ok'}`}>
-          <span className="stat-icon">⏰</span>
+          <span className="stat-icon">✅</span>
           <div>
             <div className="stat-value">{o.warnings.length}</div>
-            <div className="muted small">Hinweise (MHD & Rotation)</div>
+            <div className="muted small">offene Aufgaben</div>
           </div>
         </div>
       </section>

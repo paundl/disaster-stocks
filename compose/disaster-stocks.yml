@@ -1,0 +1,31 @@
+# Stack auf Unraid (Docker Compose Manager), Name "disaster-stocks":
+# das Disaster-Stocks-Backend, Webseite und API für Web und Android-App, mit eigener SQLite-Datenbank.
+# /data: disaster-stocks.db (Schema wird beim Start aktualisiert) und backups/ (täglich).
+services:
+  disaster-stocks:
+    image: ghcr.io/paundl/disaster-stocks:latest
+    container_name: disaster-stocks
+    restart: unless-stopped
+    networks:
+      br0:
+        ipv4_address: 192.168.178.53     # feste IP im Heimnetz (bitte freie Adresse wählen). Webseite/API: http://<diese-ip>:8080/
+    environment:
+      TZ: Europe/Vienna                  # bestimmt, was "heute" ist und wann die tägliche Prüfung läuft
+      DS_BACKUP_KEEP: "14"               # tägliche Sicherung nach /data/backups, 14 Tage behalten (0 = aus)
+      # legt fehlende Benutzer beim Start an, bestehende bleiben unverändert
+      DS_BOOTSTRAP_USERS: "paul:BITTE-AENDERN;christina:BITTE-AENDERN"
+      PUBLIC_URL: "http://192.168.178.53:8080"   # Link zur App in den Erinnerungs-Mails
+      # Mailserver für die Erinnerungen (MHD, Rotation, Wartung). Empfänger stellst du in der App ein.
+      SMTP_HOST: "smtp.mailbox.org"      # mailbox.org
+      SMTP_PORT: "465"
+      SMTP_SECURE: "true"                # SSL/TLS auf Port 465 (Alternative: 587 mit "false" = STARTTLS)
+      SMTP_USER: ""                      # deine mailbox.org-Adresse
+      SMTP_PASS: ""                      # mailbox.org-Passwort (oder App-Passwort)
+      SMTP_FROM: ""                      # z. B. "Disaster Stocks <deine-adresse@mailbox.org>"
+    volumes:
+      - /mnt/user/wndl_applications/disaster-stocks:/data   # eigener Unterordner im Share wndl_applications
+
+# eigene IP im Unraid-Netz br0, damit der Reverse Proxy (ebenfalls auf br0) Disaster Stocks erreicht
+networks:
+  br0:
+    external: true

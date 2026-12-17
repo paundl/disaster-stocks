@@ -1,47 +1,49 @@
-# Disaster Stocks auf unraid
+# Disaster Stocks auf Unraid
 
-## 1. Image
+Ein Container, `disaster-stocks` (Image `ghcr.io/paundl/disaster-stocks`). Seine Datenbank liegt wie bei den anderen
+Apps im Share `wndl_applications` im eigenen Unterordner:
 
-Das Docker-Image wird bei jedem Push auf `main` von GitHub Actions gebaut und nach
-`ghcr.io/paundl/disaster-stocks:latest` veröffentlicht (amd64 + arm64).
-
-> Ist das Repository privat, ist auch das Paket privat. Dann entweder das Paket unter
-> *GitHub → Packages → disaster-stocks → Package settings* auf **Public** stellen oder auf
-> unraid einmalig `docker login ghcr.io` mit einem Personal Access Token (Scope `read:packages`) ausführen.
-
-## 2. Template installieren
-
-```bash
-# auf dem unraid-Server (Terminal)
-wget -O /boot/config/plugins/dockerMan/templates-user/my-disaster-stocks.xml \
-  https://raw.githubusercontent.com/paundl/disaster-stocks/main/unraid/disaster-stocks.xml
+```
+/mnt/user/wndl_applications/
+└── disaster-stocks/                         -> /data im Container
+    ├── disaster-stocks.db                   <- die Datenbank (mit -wal / -shm, solange der Container läuft)
+    └── backups/
+        └── disaster-stocks-2026-12-17.db    <- tägliche, vollständige Kopie (DS_BACKUP_KEEP, Standard 14)
 ```
 
-Bei privatem Repo die Datei `unraid/disaster-stocks.xml` einfach manuell dorthin kopieren.
+**Mit Docker Compose Manager:** `compose/disaster-stocks.yml` als Stack `disaster-stocks` anlegen, freie IP im
+Netz `br0`, Passwörter in `DS_BOOTSTRAP_USERS` ändern und SMTP-Daten eintragen, *Compose Up*. Die App läuft dann unter `http://<ip>:8080/`.
+Update: *Compose Pull* und *Compose Up*. Neue Datenbank-Migrationen laufen beim Start automatisch.
 
-Dann: **Docker → Add Container → Template: disaster-stocks**.
+**Mit Unraid-Vorlage:** `unraid/disaster-stocks.xml` nach `/boot/config/plugins/dockerMan/templates-user/` kopieren,
+dann *Docker → Add Container → disaster-stocks*.
 
-## 3. Einstellungen im Template
+Das Image wird bei jedem Push auf `main` von GitHub Actions gebaut. Die Images sind privat (wie das Repo): auf Unraid
+einmal `docker login ghcr.io -u paundl` mit einem Token mit Recht `read:packages`.
 
-| Feld | Beispiel |
-|---|---|
-| WebUI Port | `8080` |
-| Daten | `/mnt/user/appdata/disaster-stocks` |
-| Zeitzone | `Europe/Vienna` |
-| Zugangs-Token | ein langes Passwort (empfohlen, wenn die App von außen erreichbar ist) |
-| Öffentliche URL | `http://192.168.1.10:8080` |
-| SMTP Server / Port / SSL | z. B. `smtp.gmail.com` / `587` / `false` |
-| SMTP Benutzer / Passwort | Bei Gmail ein **App-Passwort** verwenden |
-| Absender | `Disaster Stocks <vorrat@example.at>` |
+Nach dem Start: Webseite öffnen → *Mehr* → Haushalt, E-Mail-Adresse und Uhrzeit eintragen → **Test-Mail senden**.
 
-Nach dem Start: `http://<unraid-ip>:8080` öffnen → *Einstellungen* → Haushalt, E-Mail-Adresse und Uhrzeit eintragen → **Test-Mail senden**.
+## Sicherung
 
-## 4. Sicherung
+- Täglich (und bei jedem Start) eine vollständige Kopie nach `backups/`, die letzten `DS_BACKUP_KEEP` bleiben.
+- Externe Sicherung (Appdata Backup, rsync, Cloud): den Ordner `backups/` mitnehmen. Die Live-Datei nur kopieren,
+  wenn der Container gestoppt ist.
+- **Wiederherstellen**: Container stoppen, `disaster-stocks.db`, `-wal`, `-shm` wegschieben, Backup als
+  `disaster-stocks.db` hinkopieren, Container starten.
+- Zusätzlich in der App: *Mehr → Sicherung → Exportieren* (JSON).
 
-Die gesamte Datenbank liegt in `/mnt/user/appdata/disaster-stocks/disaster-stocks.db` und wird damit von
-*Appdata Backup* mitgesichert. Zusätzlich gibt es in der App *Einstellungen → Sicherung → Exportieren*.
+## Zugriff von unterwegs
 
-## 5. Zugriff von unterwegs
+Über den Reverse Proxy auf `br0` (mit HTTPS) oder per VPN ins Heimnetz. Die Anmeldung schützt die Daten, trotzdem nur über HTTPS von außen erreichbar machen.
 
-Am einfachsten über ein VPN ins Heimnetz (z. B. WireGuard in unraid oder Tailscale). Den Port nicht ohne
-`APP_TOKEN` und HTTPS-Reverse-Proxy ins Internet freigeben.
+## Benutzer
+
+Wie bei Stakeholy: `DS_BOOTSTRAP_USERS` legt fehlende Benutzer beim Start an, bestehende bleiben unverändert.
+Alle Benutzer sehen denselben Haushaltsvorrat. Jede Anmeldung (Web, Handy) bekommt ein eigenes Token.
+
+```
+docker exec -it disaster-stocks node src/cli.js list-users
+docker exec -it disaster-stocks node src/cli.js add-user anna passwort
+docker exec -it disaster-stocks node src/cli.js set-password anna neuesPasswort
+docker exec -it disaster-stocks node src/cli.js backup
+```

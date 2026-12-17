@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { getSettings } from './db.js';
-import { warnings, today, overview } from './stock.js';
+import { today, overview } from './stock.js';
+import { openTasks } from './tasks.js';
 
 export function smtpConfig() {
   const host = process.env.SMTP_HOST;
@@ -35,11 +36,13 @@ function escapeHtml(s) {
 
 export function renderDigest(list, o, publicUrl) {
   const subject =
-    list.length === 1 ? `Vorrat: ${list[0].title}` : `Vorrat: ${list.length} Hinweise zu deinem Krisenvorrat`;
+    list.length === 1 ? `Vorrat: ${list[0].title}` : `Vorrat: ${list.length} offene Aufgaben für deinen Krisenvorrat`;
   const text = [
-    `Hinweise zu deinem Krisenvorrat (${o.settings.householdName}):`,
+    `Offene Aufgaben für deinen Krisenvorrat (${o.settings.householdName}):`,
     '',
-    ...list.map((w) => `• ${w.title}\n  ${w.text}`),
+    ...list.map((w) => `☐ ${w.title}\n  ${w.text}`),
+    '',
+    'Bitte in der App unter „Aufgaben“ abhaken – sonst erinnern wir dich jede Woche erneut.',
     '',
     `Autark für ca. ${o.autarkDays} Tage (Wasser ${o.waterDays} Tage, Nahrung ${o.foodDays} Tage). Ziel: ${o.targetDays} Tage.`,
     publicUrl ? `\nApp öffnen: ${publicUrl}` : '',
@@ -47,13 +50,14 @@ export function renderDigest(list, o, publicUrl) {
   const html = `<!doctype html><html><body style="font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#f4f1ea;padding:24px;color:#1f2a24">
   <div style="max-width:560px;margin:auto;background:#fff;border-radius:14px;padding:24px">
     <h2 style="margin:0 0 4px">🛡️ Disaster Stocks</h2>
-    <p style="margin:0 0 16px;color:#5b665f">Hinweise zu deinem Krisenvorrat – ${escapeHtml(o.settings.householdName)}</p>
+    <p style="margin:0 0 16px;color:#5b665f">Offene Aufgaben für deinen Krisenvorrat – ${escapeHtml(o.settings.householdName)}</p>
     ${list
       .map(
         (w) => `<div style="border-left:4px solid ${COLORS[w.severity]};padding:8px 12px;margin:10px 0;background:#faf8f4;border-radius:6px">
-        <strong>${escapeHtml(w.title)}</strong><br><span style="color:#444">${escapeHtml(w.text)}</span></div>`,
+        <strong>☐ ${escapeHtml(w.title)}</strong><br><span style="color:#444">${escapeHtml(w.text)}</span></div>`,
       )
       .join('')}
+    <p style="margin-top:16px;font-size:14px;color:#5b665f">Bitte in der App unter <strong>Aufgaben</strong> abhaken – sonst erinnern wir dich jede Woche erneut.</p>
     <p style="margin-top:20px">Autark für ca. <strong>${o.autarkDays} Tage</strong>
       (Wasser ${o.waterDays} Tage, Nahrung ${o.foodDays} Tage). Ziel: ${o.targetDays} Tage.</p>
     ${publicUrl ? `<p><a href="${escapeHtml(publicUrl)}" style="background:#2f5d45;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">App öffnen</a></p>` : ''}
@@ -90,7 +94,7 @@ export async function runNotifications(db, { force = false } = {}) {
     const already = db.prepare('SELECT id FROM notify_runs WHERE run_date = ? AND error IS NULL').get(runDate);
     if (already) return { sent: false, reason: 'already-ran-today' };
   }
-  const list = warnings(db, settings);
+  const list = openTasks(db, settings);
   const renotify = Number(settings.renotifyDays) || 7;
   const lastSent = new Map(db.prepare('SELECT * FROM notifications').all().map((r) => [r.warning_key, r.last_sent_at]));
   const due = list.filter((w) => {

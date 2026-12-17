@@ -16,12 +16,12 @@ services:
       DS_BOOTSTRAP_USERS: "paul:BITTE-AENDERN;christina:BITTE-AENDERN"
       PUBLIC_URL: "http://192.168.178.53:8080"   # Link zur App in den Erinnerungs-Mails
       # Mailserver für die Erinnerungen (MHD, Rotation, Wartung). Empfänger stellst du in der App ein.
-      SMTP_HOST: ""                      # z. B. smtp.gmail.com
-      SMTP_PORT: "587"
-      SMTP_SECURE: "false"               # true bei Port 465
-      SMTP_USER: ""
-      SMTP_PASS: ""
-      SMTP_FROM: ""                      # z. B. "Disaster Stocks <vorrat@example.at>"
+      SMTP_HOST: "smtp.mailbox.org"      # mailbox.org
+      SMTP_PORT: "465"
+      SMTP_SECURE: "true"                # SSL/TLS auf Port 465 (Alternative: 587 mit "false" = STARTTLS)
+      SMTP_USER: ""                      # deine mailbox.org-Adresse
+      SMTP_PASS: ""                      # mailbox.org-Passwort (oder App-Passwort)
+      SMTP_FROM: ""                      # z. B. "Disaster Stocks <deine-adresse@mailbox.org>"
     volumes:
       - /mnt/user/wndl_applications/disaster-stocks:/data   # eigener Unterordner im Share wndl_applications
 

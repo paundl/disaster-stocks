@@ -19,9 +19,9 @@
   <Config Name="Zeitzone" Target="TZ" Default="Europe/Vienna" Mode="" Description="Bestimmt, was 'heute' ist und wann die tägliche Prüfung läuft" Type="Variable" Display="advanced" Required="true" Mask="false">Europe/Vienna</Config>
   <Config Name="Benutzer beim ersten Start" Target="DS_BOOTSTRAP_USERS" Default="" Mode="" Description="name:passwort;name2:passwort2 - legt fehlende Benutzer an" Type="Variable" Display="always" Required="false" Mask="true"></Config>
   <Config Name="Öffentliche URL" Target="PUBLIC_URL" Default="" Mode="" Description="Link zur App in den E-Mails, z. B. http://192.168.1.10:8080" Type="Variable" Display="always" Required="false" Mask="false"></Config>
-  <Config Name="SMTP Server" Target="SMTP_HOST" Default="" Mode="" Description="Mailserver für Warnungen, z. B. smtp.gmail.com" Type="Variable" Display="always" Required="false" Mask="false"></Config>
-  <Config Name="SMTP Port" Target="SMTP_PORT" Default="587" Mode="" Description="587 (STARTTLS) oder 465 (SSL)" Type="Variable" Display="always" Required="false" Mask="false">587</Config>
-  <Config Name="SMTP SSL" Target="SMTP_SECURE" Default="false" Mode="" Description="true bei Port 465" Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="SMTP Server" Target="SMTP_HOST" Default="smtp.mailbox.org" Mode="" Description="Mailserver für Warnungen (mailbox.org)" Type="Variable" Display="always" Required="false" Mask="false">smtp.mailbox.org</Config>
+  <Config Name="SMTP Port" Target="SMTP_PORT" Default="465" Mode="" Description="465 (SSL) oder 587 (STARTTLS)" Type="Variable" Display="always" Required="false" Mask="false">465</Config>
+  <Config Name="SMTP SSL" Target="SMTP_SECURE" Default="true" Mode="" Description="true bei Port 465" Type="Variable" Display="always" Required="false" Mask="false">true</Config>
   <Config Name="SMTP Benutzer" Target="SMTP_USER" Default="" Mode="" Description="Benutzername für den Mailserver" Type="Variable" Display="always" Required="false" Mask="false"></Config>
   <Config Name="SMTP Passwort" Target="SMTP_PASS" Default="" Mode="" Description="Passwort bzw. App-Passwort" Type="Variable" Display="always" Required="false" Mask="true"></Config>
   <Config Name="Absender" Target="SMTP_FROM" Default="" Mode="" Description="Absenderadresse, z. B. Disaster Stocks &lt;vorrat@example.at&gt;" Type="Variable" Display="always" Required="false" Mask="false"></Config>

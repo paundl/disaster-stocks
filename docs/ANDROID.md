@@ -1,7 +1,7 @@
 # Android-App bauen, signieren und als Test veröffentlichen
 
 Die Android-App ist eine [Capacitor](https://capacitorjs.com)-App (Ordner `web/android`). Sie enthält die
-Web-Oberfläche und verbindet sich beim ersten Start mit deinem unraid-Server (Adresse + optionaler Token).
+Web-Oberfläche und verbindet sich beim ersten Start mit deinem unraid-Server (Adresse, Benutzername, Passwort).
 
 - App-ID: `at.disasterstocks.app` (in `web/capacitor.config.ts` und `web/android/app/build.gradle`; **vor dem ersten Play-Upload festlegen**, danach nicht mehr änderbar)
 - Ziel: Android 16 (API 36), mindestens Android 7 (API 24)
@@ -79,5 +79,5 @@ Für eine schnelle Installation ohne Play Store: die `.apk` aufs Handy kopieren 
 
 ## 4. Nach dem ersten Start
 
-Server-Adresse eingeben, z. B. `http://192.168.1.10:8080`, und – falls gesetzt – den `APP_TOKEN`.
-Ändern kannst du das später unter *Einstellungen → Server-Verbindung*.
+Server-Adresse eingeben, z. B. `http://192.168.178.53:8080`, dazu Benutzername und Passwort.
+Abmelden geht unter *Mehr → Anmeldung*.

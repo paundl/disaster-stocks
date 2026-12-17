@@ -41,6 +41,7 @@ const map = (r) => ({
   createdAt: r.created_at,
   doneAt: r.done_at,
   doneNote: r.done_note,
+  doneBy: r.done_by_name ?? null,
 });
 
 export function openTasks(db, settings, articles) {
@@ -53,7 +54,12 @@ export function openTasks(db, settings, articles) {
 }
 
 export function doneTasks(db, limit = 30) {
-  return db.prepare("SELECT * FROM tasks WHERE status != 'open' ORDER BY done_at DESC, id DESC LIMIT ?").all(limit).map(map);
+  return db
+    .prepare(
+      "SELECT t.*, u.display_name AS done_by_name FROM tasks t LEFT JOIN users u ON u.id = t.done_by WHERE t.status != 'open' ORDER BY t.done_at DESC, t.id DESC LIMIT ?",
+    )
+    .all(limit)
+    .map(map);
 }
 
 /**
@@ -62,7 +68,7 @@ export function doneTasks(db, limit = 30) {
  *  - Rotation: „letzte Rotation“ = heute
  *  - MHD: optional die betroffene Charge aus dem Bestand nehmen
  */
-export function completeTask(db, id, { note = '', removeBatch = false, date } = {}) {
+export function completeTask(db, id, { note = '', removeBatch = false, date, userId = null } = {}) {
   const t = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
   if (!t) throw httpError(404, 'Aufgabe nicht gefunden');
   if (t.status !== 'open') throw httpError(400, 'Aufgabe ist bereits erledigt');
@@ -86,7 +92,7 @@ export function completeTask(db, id, { note = '', removeBatch = false, date } = 
         );
       }
     }
-    db.prepare("UPDATE tasks SET status = 'done', done_at = datetime('now'), done_note = ? WHERE id = ?").run(String(note).slice(0, 500), id);
+    db.prepare("UPDATE tasks SET status = 'done', done_at = datetime('now'), done_note = ?, done_by = ? WHERE id = ?").run(String(note).slice(0, 500), userId, id);
     if (t.article_id) {
       db.prepare('INSERT INTO history (article_id, action, quantity, note) VALUES (?, ?, NULL, ?)').run(t.article_id, 'task', `Erledigt: ${t.title}`);
     }

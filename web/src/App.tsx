@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { needsServerSetup } from './api';
+import { needsLogin, setToken } from './api';
 import { StoreProvider, useStore } from './store';
 import { Dashboard } from './pages/Dashboard';
 import { Inventory } from './pages/Inventory';
 import { Plan } from './pages/Plan';
 import { Warnings } from './pages/Warnings';
 import { Settings } from './pages/Settings';
-import { Setup } from './pages/Setup';
+import { Login } from './pages/Setup';
 import { Recipes } from './pages/Recipes';
 import { ArticleSheet } from './components/ArticleSheet';
 import { AddStockSheet } from './components/AddStockSheet';
@@ -27,7 +27,7 @@ function Shell() {
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'dashboard');
   const [articleId, setArticleId] = useState<number | null>(null);
   const [addKey, setAddKey] = useState<string | null>(null);
-  const [setupDone, setSetupDone] = useState(!needsServerSetup());
+  const [loggedIn, setLoggedIn] = useState(!needsLogin());
 
   useEffect(() => {
     const onHash = () => {
@@ -44,8 +44,15 @@ function Shell() {
     window.scrollTo({ top: 0 });
   };
 
-  if (!setupDone) return <Setup onConnected={() => { setSetupDone(true); void refresh(); }} />;
-  if (error?.status === 401) return <Setup tokenOnly onConnected={() => void refresh()} />;
+  const onLoggedIn = () => {
+    setLoggedIn(true);
+    void refresh();
+  };
+  if (!loggedIn) return <Login onLoggedIn={onLoggedIn} />;
+  if (error?.status === 401) {
+    setToken('');
+    return <Login onLoggedIn={onLoggedIn} reason="Deine Anmeldung ist abgelaufen. Bitte melde dich neu an." />;
+  }
 
   const warnCount = overview?.warnings.length ?? 0;
 
@@ -80,8 +87,14 @@ function Shell() {
               <button className="btn" onClick={() => void refresh()}>
                 Erneut versuchen
               </button>
-              <button className="btn ghost" onClick={() => setSetupDone(false)}>
-                Server ändern
+              <button
+                className="btn ghost"
+                onClick={() => {
+                  setToken('');
+                  setLoggedIn(false);
+                }}
+              >
+                Neu anmelden
               </button>
             </div>
           </div>
@@ -93,7 +106,7 @@ function Shell() {
             {tab === 'plan' && <Plan addStock={(k) => setAddKey(k)} openArticle={setArticleId} />}
             {tab === 'recipes' && <Recipes addStock={(k) => setAddKey(k)} />}
             {tab === 'warnings' && <Warnings openArticle={setArticleId} />}
-            {tab === 'settings' && <Settings />}
+            {tab === 'settings' && <Settings onLogout={() => setLoggedIn(false)} />}
           </>
         )}
       </main>

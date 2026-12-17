@@ -12,7 +12,8 @@ services:
     environment:
       TZ: Europe/Vienna                  # bestimmt, was "heute" ist und wann die tägliche Prüfung läuft
       DS_BACKUP_KEEP: "14"               # tägliche Sicherung nach /data/backups, 14 Tage behalten (0 = aus)
-      APP_TOKEN: "BITTE-AENDERN"         # Zugangs-Token für Webseite und Android-App
+      # legt fehlende Benutzer beim Start an, bestehende bleiben unverändert
+      DS_BOOTSTRAP_USERS: "paul:BITTE-AENDERN;christina:BITTE-AENDERN"
       PUBLIC_URL: "http://192.168.178.53:8080"   # Link zur App in den Erinnerungs-Mails
       # Mailserver für die Erinnerungen (MHD, Rotation, Wartung). Empfänger stellst du in der App ein.
       SMTP_HOST: ""                      # z. B. smtp.gmail.com

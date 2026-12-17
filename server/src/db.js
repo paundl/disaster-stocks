@@ -90,6 +90,25 @@ const MIGRATIONS = [
   );
   CREATE INDEX idx_tasks_status ON tasks(status);
   `,
+  `
+  CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    display_name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE api_tokens (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    label TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    last_used_at TEXT
+  );
+  ALTER TABLE history ADD COLUMN user_id INTEGER;
+  ALTER TABLE tasks ADD COLUMN done_by INTEGER;
+  `,
 ];
 
 export function openDb(file) {

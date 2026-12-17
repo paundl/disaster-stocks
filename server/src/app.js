@@ -1,17 +1,17 @@
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
-import crypto from 'node:crypto';
 import { CATALOG, CATEGORIES, SOURCES, CHILD_FACTOR } from './catalog.js';
 import { getSettings, saveSettings } from './db.js';
 import * as stock from './stock.js';
 import * as tasks from './tasks.js';
+import * as auth from './auth.js';
 import { recipesWithAvailability } from './recipes.js';
 import { runNotifications, sendTestMail, smtpConfig, lastRuns } from './notify.js';
 
 const VERSION = process.env.APP_VERSION || '1.0.0';
 
-export function createApp(db, { token = process.env.APP_TOKEN, publicDir } = {}) {
+export function createApp(db, { publicDir } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10mb' }));
@@ -26,19 +26,6 @@ export function createApp(db, { token = process.env.APP_TOKEN, publicDir } = {})
     next();
   });
 
-  app.get('/api/health', (req, res) => res.json({ ok: true, version: VERSION, authRequired: Boolean(token) }));
-
-  // Optionaler Zugriffsschutz per Token (Umgebungsvariable APP_TOKEN)
-  app.use('/api', (req, res, next) => {
-    if (!token) return next();
-    const header = req.headers.authorization || '';
-    const given = header.startsWith('Bearer ') ? header.slice(7) : '';
-    const a = Buffer.from(given);
-    const b = Buffer.from(token);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) return next();
-    res.status(401).json({ error: 'Nicht angemeldet' });
-  });
-
   const h = (fn) => async (req, res) => {
     try {
       const out = await fn(req, res);
@@ -50,6 +37,23 @@ export function createApp(db, { token = process.env.APP_TOKEN, publicDir } = {})
       res.status(status).json({ error: err.message });
     }
   };
+
+  app.get('/api/health', (req, res) => res.json({ ok: true, version: VERSION }));
+  app.post('/api/auth/login', h((req) => auth.login(db, req.body)));
+
+  // Alles andere nur mit gültigem Token (wie bei Stakeholy)
+  app.use('/api', (req, res, next) => {
+    const user = auth.userForToken(db, auth.bearer(req));
+    if (!user) return res.status(401).json({ error: 'Nicht angemeldet' });
+    req.user = user;
+    next();
+  });
+
+  app.post('/api/auth/logout', h((req) => void auth.logout(db, auth.bearer(req))));
+  app.get('/api/me', h((req) => req.user));
+  app.post('/api/me/password', h((req) => void auth.changePassword(db, req.user.id, req.body?.oldPassword, req.body?.newPassword)));
+  app.get('/api/users', h(() => auth.listUsers(db)));
+
   const id = (req) => Number(req.params.id);
 
   app.get('/api/catalog', h(() => ({ catalog: CATALOG, categories: CATEGORIES, sources: SOURCES, childFactor: CHILD_FACTOR })));
@@ -59,7 +63,7 @@ export function createApp(db, { token = process.env.APP_TOKEN, publicDir } = {})
   app.get('/api/overview', h(() => stock.overview(db)));
   app.get('/api/warnings', h(() => tasks.openTasks(db)));
   app.get('/api/tasks', h(() => ({ open: tasks.openTasks(db), done: tasks.doneTasks(db) })));
-  app.post('/api/tasks/:id/done', h((req) => tasks.completeTask(db, id(req), req.body ?? {})));
+  app.post('/api/tasks/:id/done', h((req) => tasks.completeTask(db, id(req), { ...(req.body ?? {}), userId: req.user.id })));
   app.post('/api/tasks/:id/reopen', h((req) => tasks.reopenTask(db, id(req))));
   app.get('/api/recipes', h(() => recipesWithAvailability(stock.listArticles(db))));
   app.get('/api/shopping-list', h(() => stock.shoppingList(db)));

@@ -144,7 +144,7 @@ export function Warnings({ openArticle }: { openArticle: (id: number) => void })
                   <div>
                     <div>{t.title}</div>
                     <div className="muted small">
-                      {t.status === 'done' ? 'abgehakt' : 'automatisch erledigt'} am {fmtDate(t.doneAt)}
+                      {t.status === 'done' ? `abgehakt${t.doneBy ? ` von ${t.doneBy}` : ''}` : 'automatisch erledigt'} am {fmtDate(t.doneAt)}
                       {t.doneNote && t.status === 'done' ? ` · ${t.doneNote}` : ''}
                     </div>
                   </div>

@@ -104,6 +104,7 @@ export interface Warning {
   createdAt: string;
   doneAt: string | null;
   doneNote: string;
+  doneBy: string | null;
 }
 
 export interface RecipeIngredient {
@@ -193,8 +194,15 @@ export function setToken(token: string) {
   else localStorage.removeItem(LS_TOKEN);
 }
 
-export function needsServerSetup() {
-  return isNative && !getServerUrl();
+export interface User {
+  id: number;
+  username: string;
+  displayName: string;
+}
+
+/** Ohne Token (oder in der App ohne Server-Adresse) muss man sich zuerst anmelden. */
+export function needsLogin() {
+  return !getToken() || (isNative && !getServerUrl());
 }
 
 export class ApiError extends Error {
@@ -228,9 +236,12 @@ async function request<T>(method: string, path: string, body?: unknown, base = g
 }
 
 export const api = {
-  health: (base?: string, token?: string) =>
-    request<{ ok: boolean; version: string; authRequired: boolean }>('GET', '/health', undefined, base, token),
-  checkAuth: (base?: string, token?: string) => request<Settings>('GET', '/settings', undefined, base, token),
+  health: (base?: string) => request<{ ok: boolean; version: string }>('GET', '/health', undefined, base, ''),
+  login: (base: string, username: string, password: string, device: string) =>
+    request<{ token: string; user: User }>('POST', '/auth/login', { username, password, device }, base, ''),
+  logout: () => request<void>('POST', '/auth/logout'),
+  me: () => request<User>('GET', '/me'),
+  changePassword: (oldPassword: string, newPassword: string) => request<void>('POST', '/me/password', { oldPassword, newPassword }),
   catalog: () => request<Catalog>('GET', '/catalog'),
   overview: () => request<Overview>('GET', '/overview'),
   settings: () => request<Settings>('GET', '/settings'),

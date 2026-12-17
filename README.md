@@ -23,7 +23,7 @@ Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine ander
 - **E-Mail-Erinnerungen**: tägliche Prüfung zur eingestellten Uhrzeit, Sammel-Mail nur bei neuen Hinweisen, erneute Erinnerung nach X Tagen.
 - **Einkaufsliste**: alles, was noch fehlt – teilen oder kopieren.
 - **Sicherung**: Export/Import als JSON.
-- Optionaler **Zugangs-Token**, Dark Mode, mobil und am Desktop optimiert.
+- **Anmeldung wie bei Stakeholy** (Benutzer mit Passwort, Token pro Gerät), Dark Mode, mobil und am Desktop optimiert.
 
 ## Schnellstart
 
@@ -41,7 +41,7 @@ Siehe **[docs/ANDROID.md](docs/ANDROID.md)** – Schlüssel erzeugen, signierte 
 
 ```bash
 # Backend (Port 8080)
-cd server && npm install && npm run dev
+cd server && npm install && DS_BOOTSTRAP_USERS="paul:test1234" npm run dev
 
 # Web-App mit Hot Reload (Port 5173, leitet /api an 8080 weiter)
 cd web && npm install && npm run dev
@@ -60,7 +60,7 @@ Voraussetzung: Node.js 22.13 oder neuer (nutzt das eingebaute `node:sqlite`, kei
 | `DATA_DIR` | Ordner für die SQLite-Datenbank | `/data` (Docker) |
 | `DS_BACKUP_KEEP` | Tägliche Sicherungen in `DATA_DIR/backups` behalten, `0` = aus | `14` |
 | `TZ` | Zeitzone für die tägliche Prüfung | `Europe/Vienna` |
-| `APP_TOKEN` | Optionaler Zugangs-Token für Web und App | – |
+| `DS_BOOTSTRAP_USERS` | `name:passwort;name2:passwort2` – legt fehlende Benutzer beim Start an | – |
 | `PUBLIC_URL` | Link zur App in den E-Mails | – |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Mailserver für Warnungen | – / `587` / `false` |
 

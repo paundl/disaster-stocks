@@ -4,21 +4,25 @@ import { openDb } from '../src/db.js';
 import { createApp } from '../src/app.js';
 import { setTransport, runNotifications } from '../src/notify.js';
 import { addDays, today } from '../src/stock.js';
+import { bootstrapUsers } from '../src/auth.js';
 
-async function setup(opts = {}) {
+async function setup({ anonymous = false } = {}) {
   const db = openDb(':memory:');
-  const app = createApp(db, opts);
+  bootstrapUsers(db, 'paul:geheim123;christina:auch-geheim', {});
+  const app = createApp(db);
   const server = await new Promise((r) => { const s = app.listen(0, () => r(s)); });
   const base = `http://127.0.0.1:${server.address().port}/api`;
+  let token = '';
   const call = async (method, url, body, headers = {}) => {
     const res = await fetch(base + url, {
       method,
-      headers: { 'Content-Type': 'application/json', ...headers },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await res.text();
     return { status: res.status, body: text ? JSON.parse(text) : null };
   };
+  if (!anonymous) token = (await call('POST', '/auth/login', { username: 'paul', password: 'geheim123', device: 'Test' })).body.token;
   return { db, call, close: () => server.close() };
 }
 
@@ -74,11 +78,28 @@ test('Abgelaufene Ware zählt nicht und Einkaufsliste zeigt Fehlendes', async ()
   close();
 });
 
-test('Token-Schutz', async () => {
-  const { call, close } = await setup({ token: 'geheim' });
+test('Anmeldung wie bei Stakeholy: Login, Token pro Gerät, Logout, Passwort ändern', async () => {
+  const { db, call, close } = await setup({ anonymous: true });
   assert.equal((await call('GET', '/health')).status, 200);
   assert.equal((await call('GET', '/overview')).status, 401);
-  assert.equal((await call('GET', '/overview', null, { Authorization: 'Bearer geheim' })).status, 200);
+  assert.equal((await call('POST', '/auth/login', { username: 'paul', password: 'falsch' })).status, 401);
+  const login = (await call('POST', '/auth/login', { username: 'Paul', password: 'geheim123', device: 'Pixel' })).body;
+  assert.match(login.token, /^sk_/);
+  assert.equal(login.user.username, 'paul');
+  const auth = { Authorization: `Bearer ${login.token}` };
+  assert.equal((await call('GET', '/overview', null, auth)).status, 200);
+  assert.equal((await call('GET', '/me', null, auth)).body.username, 'paul');
+  assert.equal((await call('GET', '/users', null, auth)).body.length, 2);
+  // Token wird nur gehasht gespeichert
+  assert.ok(!db.prepare('SELECT token_hash FROM api_tokens').all().some((r) => r.token_hash === login.token));
+  assert.equal((await call('POST', '/me/password', { oldPassword: 'x', newPassword: 'neu12345' }, auth)).status, 400);
+  assert.equal((await call('POST', '/me/password', { oldPassword: 'geheim123', newPassword: 'neu12345' }, auth)).status, 204);
+  assert.equal((await call('POST', '/auth/login', { username: 'paul', password: 'neu12345' })).status, 200);
+  assert.equal((await call('POST', '/auth/logout', null, auth)).status, 204);
+  assert.equal((await call('GET', '/overview', null, auth)).status, 401);
+  // Bootstrap ändert bestehende Benutzer nicht
+  bootstrapUsers(db, 'paul:anderes', {});
+  assert.equal((await call('POST', '/auth/login', { username: 'paul', password: 'neu12345' })).status, 200);
   close();
 });
 
@@ -132,6 +153,7 @@ test('Wartungsaufgabe: erscheint, wird wöchentlich erinnert und verschwindet na
   t = (await call('GET', '/tasks')).body;
   assert.ok(!t.open.some((x) => x.type === 'maintenance'));
   assert.equal(t.done[0].id, task.id);
+  assert.equal(t.done[0].doneBy, 'paul');
   const a = (await call('GET', `/articles/${radio.id}`)).body;
   assert.equal(a.lastMaintenanceAt, today());
   close();

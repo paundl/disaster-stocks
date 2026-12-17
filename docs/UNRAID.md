@@ -12,7 +12,7 @@ Apps im Share `wndl_applications` im eigenen Unterordner:
 ```
 
 **Mit Docker Compose Manager:** `compose/disaster-stocks.yml` als Stack `disaster-stocks` anlegen, freie IP im
-Netz `br0`, `APP_TOKEN` und SMTP-Daten eintragen, *Compose Up*. Die App läuft dann unter `http://<ip>:8080/`.
+Netz `br0`, Passwörter in `DS_BOOTSTRAP_USERS` ändern und SMTP-Daten eintragen, *Compose Up*. Die App läuft dann unter `http://<ip>:8080/`.
 Update: *Compose Pull* und *Compose Up*. Neue Datenbank-Migrationen laufen beim Start automatisch.
 
 **Mit Unraid-Vorlage:** `unraid/disaster-stocks.xml` nach `/boot/config/plugins/dockerMan/templates-user/` kopieren,
@@ -34,4 +34,16 @@ Nach dem Start: Webseite öffnen → *Mehr* → Haushalt, E-Mail-Adresse und Uhr
 
 ## Zugriff von unterwegs
 
-Über den Reverse Proxy auf `br0` (mit HTTPS) oder per VPN ins Heimnetz. Nie ohne `APP_TOKEN` ins Internet freigeben.
+Über den Reverse Proxy auf `br0` (mit HTTPS) oder per VPN ins Heimnetz. Die Anmeldung schützt die Daten, trotzdem nur über HTTPS von außen erreichbar machen.
+
+## Benutzer
+
+Wie bei Stakeholy: `DS_BOOTSTRAP_USERS` legt fehlende Benutzer beim Start an, bestehende bleiben unverändert.
+Alle Benutzer sehen denselben Haushaltsvorrat. Jede Anmeldung (Web, Handy) bekommt ein eigenes Token.
+
+```
+docker exec -it disaster-stocks node src/cli.js list-users
+docker exec -it disaster-stocks node src/cli.js add-user anna passwort
+docker exec -it disaster-stocks node src/cli.js set-password anna neuesPasswort
+docker exec -it disaster-stocks node src/cli.js backup
+```

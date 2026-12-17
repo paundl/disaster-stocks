@@ -1,21 +1,40 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { api, getServerUrl, isNative, type NotifyStatus, type Settings as S } from '../api';
+import { api, getServerUrl, isNative, setToken, type NotifyStatus, type Settings as S, type User } from '../api';
 import { useStore } from '../store';
 import { Field, NumberInput } from '../components/ui';
-import { ServerForm } from './Setup';
 
 const DAY_PRESETS = [3, 5, 7, 10, 14];
 
-export function Settings() {
+export function Settings({ onLogout }: { onLogout: () => void }) {
   const { overview, refresh, toast } = useStore();
   const [s, setS] = useState<S | null>(overview?.settings ?? null);
   const [locText, setLocText] = useState((overview?.settings.locations ?? []).join(', '));
   const [status, setStatus] = useState<NotifyStatus | null>(null);
   const [busy, setBusy] = useState('');
 
+  const [me, setMe] = useState<User | null>(null);
+  const [oldPw, setOldPw] = useState('');
+  const [newPw, setNewPw] = useState('');
   useEffect(() => {
     api.notifyStatus().then(setStatus).catch(() => undefined);
+    api.me().then(setMe).catch(() => undefined);
   }, []);
+
+  const logout = async () => {
+    await api.logout().catch(() => undefined);
+    setToken('');
+    onLogout();
+  };
+  const changePw = async () => {
+    try {
+      await api.changePassword(oldPw, newPw);
+      setOldPw('');
+      setNewPw('');
+      toast('Passwort geändert');
+    } catch (err) {
+      toast((err as Error).message);
+    }
+  };
   useEffect(() => {
     if (overview && !s) {
       setS(overview.settings);
@@ -184,12 +203,26 @@ export function Settings() {
         </div>
       </section>
 
-      {(isNative || getServerUrl()) && (
-        <section className="card form">
-          <h2>🖥️ Server-Verbindung</h2>
-          <ServerForm onConnected={() => refresh()} />
-        </section>
-      )}
+      <section className="card form">
+        <h2>👤 Anmeldung</h2>
+        <p className="muted small">
+          Angemeldet als <strong>{me?.displayName ?? '…'}</strong>
+          {isNative && getServerUrl() ? ` auf ${getServerUrl()}` : ''}. Weitere Benutzer legst du auf dem Server an:{' '}
+          <code>docker exec -it disaster-stocks node src/cli.js add-user name passwort</code>
+        </p>
+        <div className="grid-2">
+          <input type="password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} placeholder="Altes Passwort" autoComplete="current-password" />
+          <input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder="Neues Passwort" autoComplete="new-password" />
+        </div>
+        <div className="action-row">
+          <button className="btn" onClick={changePw} disabled={!oldPw || newPw.length < 6}>
+            Passwort ändern
+          </button>
+          <button className="btn danger-ghost" onClick={logout}>
+            Abmelden
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 // Einfacher Offline-Cache: App-Shell aus dem Cache, API immer vom Netz.
-const CACHE = 'disaster-stocks-v1';
+const CACHE = 'disaster-stocks-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/icon.svg', '/manifest.webmanifest'])));
   self.skipWaiting();

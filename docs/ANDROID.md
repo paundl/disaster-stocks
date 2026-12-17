@@ -13,7 +13,7 @@ Web-Oberfläche und verbindet sich beim ersten Start mit deinem unraid-Server (A
 ./scripts/create-keystore.sh
 ```
 
-Das Skript fragt die **zwei Passwörter** ab (Keystore-Passwort und Key-Passwort), erzeugt
+Das Skript fragt die Passwörter ab (für die GitHub-Secrets Keystore- und Key-Passwort gleich wählen), erzeugt
 `keys/disaster-stocks-release.jks` und schreibt `web/android/keystore.properties`.
 Beides ist in `.gitignore` und wird **nicht** eingecheckt.
 
@@ -24,14 +24,12 @@ Beides ist in `.gitignore` und wird **nicht** eingecheckt.
 
 ### Variante A: GitHub Actions (empfohlen)
 
-1. Im Repo unter **Settings → Secrets and variables → Actions** anlegen:
+1. Im Repo unter **Settings → Secrets and variables → Actions** zwei Secrets anlegen (wie bei Stakeholy):
 
    | Secret | Wert |
    |---|---|
-   | `ANDROID_KEYSTORE_BASE64` | `base64 -w0 keys/disaster-stocks-release.jks` (macOS: `base64 -i …`) |
-   | `ANDROID_KEYSTORE_PASSWORD` | Keystore-Passwort |
-   | `ANDROID_KEY_PASSWORD` | Key-Passwort |
-   | `ANDROID_KEY_ALIAS` | `disaster-stocks` |
+   | `DS_KEYSTORE_BASE64` | die Schlüsseldatei `disaster-stocks-release.jks`, base64-kodiert (`base64 -w0 disaster-stocks-release.jks`) |
+   | `DS_KEYSTORE_PASSWORD` | das Passwort der Schlüsseldatei (Alias: `disaster-stocks`, Key-Passwort = Keystore-Passwort) |
 
 2. Version taggen und pushen:
 

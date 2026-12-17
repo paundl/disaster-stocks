@@ -28,10 +28,10 @@ async function setup({ anonymous = false } = {}) {
 
 test('Empfehlung skaliert mit Personen und Tagen', async () => {
   const { call, close } = await setup();
-  await call('PUT', '/settings', { adults: 2, children: 0, days: 14, list: 'zsv' });
+  await call('PUT', '/settings', { adults: 2, children: 0, days: 14 });
   let o = (await call('GET', '/overview')).body;
-  const mehl = o.categories.flatMap((c) => c.items).find((i) => i.key === 'mehl');
-  assert.equal(mehl.required, 2);
+  const hafer = o.categories.flatMap((c) => c.items).find((i) => i.key === 'haferflocken');
+  assert.equal(hafer.required, 2);
   const wasser = o.categories.flatMap((c) => c.items).find((i) => i.key === 'wasser');
   assert.equal(wasser.required, 70);
   await call('PUT', '/settings', { days: 7 });
@@ -43,10 +43,10 @@ test('Empfehlung skaliert mit Personen und Tagen', async () => {
 test('Bestand, MHD-Warnungen, FIFO-Verbrauch und Rotation', async () => {
   const { call, close } = await setup();
   const a = (await call('POST', '/articles', {
-    catalogKey: 'mehl', rotationAmount: 5, rotationIntervalDays: 365, lastRotationAt: addDays(today(), -400),
+    catalogKey: 'reis', rotationAmount: 5, rotationIntervalDays: 365, lastRotationAt: addDays(today(), -400),
     batch: { quantity: 10, bestBefore: addDays(today(), 200), location: 'Keller' },
   })).body;
-  assert.equal(a.name, 'Mehl / Grieß');
+  assert.equal(a.name, 'Reis und Nudeln');
   await call('POST', `/articles/${a.id}/batches`, { quantity: 5, bestBefore: addDays(today(), 10) });
   let w = (await call('GET', '/warnings')).body;
   assert.ok(w.some((x) => x.type === 'expiring'));
@@ -69,13 +69,12 @@ test('Bestand, MHD-Warnungen, FIFO-Verbrauch und Rotation', async () => {
 
 test('Abgelaufene Ware zählt nicht und Einkaufsliste zeigt Fehlendes', async () => {
   const { call, close } = await setup();
-  await call('PUT', '/settings', { list: 'zsv' });
   await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 3, bestBefore: addDays(today(), -1) } });
   const w = (await call('GET', '/warnings')).body;
   assert.equal(w[0].type, 'expired');
   const list = (await call('GET', '/shopping-list')).body;
   const reis = list.flatMap((c) => c.items).find((i) => i.key === 'reis');
-  assert.equal(reis.missing, 1);
+  assert.equal(reis.missing, 3);
   close();
 });
 
@@ -185,7 +184,7 @@ test('Rezepte zeigen, was mit dem Vorrat kochbar ist', async () => {
   let res = (await call('GET', '/recipes')).body;
   assert.ok(res.recipes.length >= 10);
   assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, false);
-  for (const k of ['huelsenfruechte', 'zwiebelgranulat', 'essig', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
+  for (const k of ['huelsenfruechte', 'salz', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
   res = (await call('GET', '/recipes')).body;
   assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, true);
   close();
@@ -215,38 +214,27 @@ test('Lebensmittel im Katalog halten mindestens 6 Monate', async () => {
   }
 });
 
-test('Kompaktliste ist Standard, Sammeleinträge rechnen verwandte Artikel an, ZSV-Liste wählbar', async () => {
-  const { call, close } = await setup();
-  let cat = (await call('GET', '/catalog')).body;
-  assert.equal(cat.list.id, 'kompakt');
-  assert.equal(cat.lists.length, 2);
-  assert.ok(cat.catalog.length < 30);
-  // Nudeln zählen auf „Reis und Nudeln“ (2 Erwachsene × 1,5 kg = 3 kg)
-  await call('POST', '/articles', { catalogKey: 'teigwaren', batch: { quantity: 1 } });
+test('Sammeleinträge rechnen verwandte Artikel an', async () => {
+  const { db, call, close } = await setup();
+  await call('PUT', '/settings', { adults: 2, children: 0, days: 14 });
+  // ältere Artikel (z. B. Nudeln aus der früheren ausführlichen Liste) zählen auf „Reis und Nudeln“
+  db.prepare("INSERT INTO articles (catalog_key, name, category, unit) VALUES ('teigwaren', 'Teigwaren', 'getreide', 'kg')").run();
+  const nid = db.prepare("SELECT id FROM articles WHERE catalog_key = 'teigwaren'").get().id;
+  db.prepare('INSERT INTO batches (article_id, quantity) VALUES (?, 1)').run(nid);
   const reis = (await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 0.5 } })).body;
   assert.equal(reis.name, 'Reis und Nudeln');
-  assert.equal(reis.recommended ?? reis.target, 3);
-  let o = (await call('GET', '/overview')).body;
-  let item = o.categories.flatMap((c) => c.items).find((i) => i.key === 'reis');
+  assert.equal(reis.target, 3);
+  const o = (await call('GET', '/overview')).body;
+  const item = o.categories.flatMap((c) => c.items).find((i) => i.key === 'reis');
   assert.equal(item.required, 3);
   assert.equal(item.have, 1.5);
-  assert.equal(o.categories.flatMap((c) => c.items).find((i) => i.key === 'teigwaren'), undefined);
-  // Wechsel auf die ausführliche Liste
-  await call('PUT', '/settings', { list: 'zsv' });
-  cat = (await call('GET', '/catalog')).body;
-  assert.equal(cat.list.id, 'zsv');
-  o = (await call('GET', '/overview')).body;
-  item = o.categories.flatMap((c) => c.items).find((i) => i.key === 'reis');
-  assert.equal(item.required, 1);
-  assert.equal(item.have, 0.5);
-  // Unbekannte Liste wird ignoriert
-  await call('PUT', '/settings', { list: 'gibtsnicht' });
-  assert.equal((await call('GET', '/settings')).body.list, 'zsv');
+  assert.equal((await call('POST', '/articles', { catalogKey: 'teigwaren', batch: { quantity: 1 } })).status, 400);
   close();
 });
 
-test('Alle Einträge beider Listen verweisen auf bekannte Katalogartikel', async () => {
-  const { LISTS, CATALOG_BY_KEY } = await import('../src/catalog.js');
-  for (const list of Object.values(LISTS))
-    for (const e of list.entries) for (const key of [e.key, ...(e.covers ?? [])]) assert.ok(CATALOG_BY_KEY[key], `${list.id}: ${key}`);
+test('Rezeptzutaten stehen in der Liste oder werden über einen Sammeleintrag angerechnet', async () => {
+  const { CATALOG } = await import('../src/catalog.js');
+  const { RECIPES } = await import('../src/recipes.js');
+  const known = new Set(CATALOG.flatMap((c) => [c.key, ...c.covers]));
+  for (const r of RECIPES) for (const x of r.ingredients) if (x.key) assert.ok(known.has(x.key), `${r.id}: ${x.key}`);
 });

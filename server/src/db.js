@@ -13,7 +13,6 @@ export const DEFAULT_SETTINGS = {
   notifyHour: 8,
   renotifyDays: 7,
   locations: ['Keller', 'Dachboden', 'Speis', 'Küche'],
-  list: 'kompakt',
 };
 
 const MIGRATIONS = [

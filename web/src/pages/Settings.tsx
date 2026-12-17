@@ -6,7 +6,7 @@ import { Field, NumberInput } from '../components/ui';
 const DAY_PRESETS = [3, 5, 7, 10, 14];
 
 export function Settings({ onLogout }: { onLogout: () => void }) {
-  const { overview, catalog, refresh, toast } = useStore();
+  const { overview, refresh, toast } = useStore();
   const [s, setS] = useState<S | null>(overview?.settings ?? null);
   const [locText, setLocText] = useState((overview?.settings.locations ?? []).join(', '));
   const [status, setStatus] = useState<NotifyStatus | null>(null);
@@ -130,17 +130,6 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
               <NumberInput value={String(s.days)} step="1" onChange={(v) => set('days', Number(v))} />
             </div>
           </Field>
-          {catalog && (
-            <Field label="Empfehlungsliste" hint={catalog.lists.find((l) => l.id === s.list)?.description}>
-              <div className="chips">
-                {catalog.lists.map((l) => (
-                  <button type="button" key={l.id} className={`chip ${s.list === l.id ? 'active' : ''}`} onClick={() => set('list', l.id)}>
-                    {l.name}
-                  </button>
-                ))}
-              </div>
-            </Field>
-          )}
           <Field label="Lagerorte (mit Komma getrennt)">
             <input value={locText} onChange={(e) => setLocText(e.target.value)} placeholder="Keller, Dachboden" />
           </Field>

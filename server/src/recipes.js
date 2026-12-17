@@ -1,4 +1,4 @@
-import { activeCatalog } from './catalog.js';
+import { CATALOG_BY_KEY } from './catalog.js';
 
 // Gerichte aus dem Krisenvorrat – möglichst ohne oder mit wenig Hitze (kein Strom!).
 // heat: 'kalt' = gar keine Hitze, 'heisswasser' = nur Wasser erhitzen (Kocher, Thermoskanne),
@@ -99,10 +99,9 @@ export const RECIPES = [
     ingredients: [
       i('knaeckebrot', 'Knäckebrot oder vakuumiertes Brot', '4 Scheiben'),
       i('fischkonserven', 'Sardinen oder Makrele (Dose)', '½ Dose', true),
-      i('cornedbeef', 'Corned Beef (Dose)', '50 g', true),
       i('salate', 'Essiggurken (Glas)', '2 Stück', true),
     ],
-    steps: ['Knäckebrot mit Fisch, Corned Beef oder Bohnenaufstrich (Bohnen mit der Gabel zerdrückt, mit Öl und Salz) belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
+    steps: ['Knäckebrot mit Fisch oder Bohnenaufstrich (Bohnen mit der Gabel zerdrückt, mit Öl und Salz) belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
   },
   {
     id: 'bircher',
@@ -139,23 +138,6 @@ export const RECIPES = [
       i(null, 'Suppenwürfel oder Salz', '¼ Würfel'),
     ],
     steps: ['Wasser mit Suppenwürfel aufkochen und über den Couscous gießen.', '10 Minuten zugedeckt quellen lassen, mit einer Gabel auflockern.', 'Gemüse, Kichererbsen und Öl untermischen.'],
-  },
-  {
-    id: 'pueree-cornedbeef',
-    name: 'Kartoffelpüree mit Corned Beef',
-    heat: 'heisswasser',
-    minutes: 10,
-    protein: 'hoch',
-    tags: ['warm', 'sättigend'],
-    intro: 'Warmes Essen mit minimalem Brennstoff.',
-    ingredients: [
-      i('kartoffelpueree', 'Kartoffelpüree-Pulver', '½ Packung'),
-      i('wasser', 'Wasser, heiß', '250 ml'),
-      i('milchpulver', 'Milchpulver', '2 EL', true),
-      i('cornedbeef', 'Corned Beef oder Fleisch aus der Dose', '100 g'),
-      i('gemuesekonserven', 'Erbsen oder Karotten (Dose)', '3 EL', true),
-    ],
-    steps: ['Wasser erhitzen (nicht kochen), Püree-Pulver und Milchpulver einrühren.', 'Corned Beef in Würfel schneiden und unterheben – die Wärme reicht zum Anwärmen.'],
   },
   {
     id: 'suppe',
@@ -256,15 +238,14 @@ export const TIPS = [
   'Den Notkocher nur im Freien oder bei guter Lüftung verwenden – Kohlenmonoxid ist unsichtbar und geruchlos.',
 ];
 
-export function recipesWithAvailability(articles, settings = {}) {
+export function recipesWithAvailability(articles) {
   const have = new Map();
   const add = (key, n) => have.set(key, (have.get(key) ?? 0) + n);
-  // Sammeleinträge der gewählten Liste (z. B. „Reis und Nudeln“) zählen auch für die angerechneten Artikel
-  const covers = Object.fromEntries(activeCatalog(settings).map((c) => [c.key, c.covers ?? []]));
+  // Sammeleinträge (z. B. „Reis und Nudeln“) zählen auch für die angerechneten Zutaten
   for (const a of articles) {
     if (!a.catalogKey) continue;
     add(a.catalogKey, a.usable);
-    for (const key of covers[a.catalogKey] ?? []) add(key, a.usable);
+    for (const key of CATALOG_BY_KEY[a.catalogKey]?.covers ?? []) add(key, a.usable);
   }
   const recipes = RECIPES.map((r) => {
     const ingredients = r.ingredients.map((x) => ({ ...x, available: x.key ? (have.get(x.key) ?? 0) > 0 : null }));

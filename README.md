@@ -1,6 +1,6 @@
 # 🛡️ Disaster Stocks
 
-Krisenvorrat planen und verwalten – nach den Empfehlungen des **Österreichischen Zivilschutzverbands**.
+Krisenvorrat planen und verwalten – pragmatisch, mit dem Wesentlichen für 14 Tage und den wichtigsten Zivilschutz-Infos für Österreich.
 
 Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine andere Krise zu Hause haben sollte, was davon schon im Keller oder am Dachboden liegt, wann etwas abläuft und wann du Ware austauschen solltest. Warnungen kommen per E-Mail.
 
@@ -12,7 +12,8 @@ Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine ander
 
 ## Funktionen
 
-- **Zwei Empfehlungslisten** (in den Einstellungen wählbar): die **Kompaktliste** (Standard, rund 25 Einträge, das Wesentliche) und die ausführliche **Zivilschutz-Liste** nach ZSV. Beide enthalten nur Lebensmittel, die ungekühlt mindestens 6 Monate halten, mit wenig Fleisch und viel Hülsenfrüchten. Mengen werden automatisch auf Erwachsene, Kinder und die gewünschte Dauer (3, 5, 7, 10 oder 14 Tage) hochgerechnet.
+- **Kompakte Empfehlung**: rund 25 Einträge mit dem Wesentlichen für 14 Tage pro Person – nur Lebensmittel, die ungekühlt mindestens 6 Monate halten, wenig Fleisch, viel Hülsenfrüchte. Mengen werden automatisch auf Erwachsene, Kinder und die gewünschte Dauer (3, 5, 7, 10 oder 14 Tage) hochgerechnet.
+- **Notfall-Infos** (auch offline): Sirenensignale, Notrufnummern, AT-Alert-Warnstufen und Verhalten bei Blackout.
 - **Bestand mit Chargen**: Jede Einlagerung mit Menge, **MHD** und Lagerort (Keller, Dachboden …).
 - **„Autark für X Tage“**: Berechnet aus Wasser (2,5 l/Person/Tag) und Kalorien (≈ 2.200 kcal/Person/Tag).
 - **MHD-Warnungen**: abgelaufen / läuft bald ab (Schwelle einstellbar).
@@ -68,8 +69,8 @@ Empfänger, Uhrzeit, Vorwarnzeit und Erinnerungsintervall stellst du in der App 
 
 ## Quellen der Empfehlung
 
-- Österreichischer Zivilschutzverband – Broschüre „Bevorratung“ (Mengen pro Person für 14 Tage)
+- Kompaktliste dieser App, pragmatisch nach gängigen Prepping-Grundsätzen (Wasser, essfertige Kalorien, Eiweiß aus Hülsenfrüchten, Kochen, Licht, Information)
 - [oesterreich.gv.at – Verhalten bei Blackout](https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500329) (10–14 Tage, 2,5 l Wasser pro Person und Tag, Bargeld, Licht, Radio)
-- Landes-Zivilschutzverbände (z. B. [Steiermark](https://www.zivilschutz.steiermark.at)) – Checklisten Hausapotheke, Energie, Dokumente
+- Notfall-Infos: [oesterreich.gv.at – Warn- und Alarmsignale](https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/2/Seite.29500311.html), [gesundheit.gv.at – Notrufnummern](https://www.gesundheit.gv.at/service/notruf/notrufnummern.html)
 
-Beide Listen stehen in [`server/src/catalog.js`](server/src/catalog.js) und lassen sich dort leicht anpassen. Ergänzungen, die nicht Teil der offiziellen ZSV-Liste sind (z. B. Volleipulver, Linsen, Tomatensauce), sind als solche markiert.
+Die Liste steht in [`server/src/catalog.js`](server/src/catalog.js) und lässt sich dort leicht anpassen.

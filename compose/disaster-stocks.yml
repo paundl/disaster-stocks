@@ -14,7 +14,6 @@ services:
       DS_BACKUP_KEEP: "14"               # tägliche Sicherung nach /data/backups, 14 Tage behalten (0 = aus)
       # legt fehlende Benutzer beim Start an, bestehende bleiben unverändert
       DS_BOOTSTRAP_USERS: "paul:BITTE-AENDERN;christina:BITTE-AENDERN"
-      PUBLIC_URL: "https://disaster.local.wndl.at"   # Link zur App in den Erinnerungs-Mails (über den Reverse Proxy)
       # Mailserver für die Erinnerungen (MHD, Rotation, Wartung). Empfänger stellst du in der App ein.
       SMTP_HOST: "smtp.mailbox.org"      # mailbox.org
       SMTP_PORT: "465"

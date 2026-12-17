@@ -78,7 +78,7 @@ export async function sendTestMail(db) {
   const list = o.warnings.length
     ? o.warnings
     : [{ title: 'Test erfolgreich', text: 'Der E-Mail-Versand funktioniert. Aktuell gibt es keine Warnungen.', severity: 'info' }];
-  await send(settings.notifyEmail, renderDigest(list, o, process.env.PUBLIC_URL));
+  await send(settings.notifyEmail, renderDigest(list, o, settings.publicUrl));
   return { to: settings.notifyEmail, warnings: o.warnings.length };
 }
 
@@ -108,7 +108,7 @@ export async function runNotifications(db, { force = false } = {}) {
     return { sent: false, reason: 'nothing-new', warnings: list.length };
   }
   try {
-    await send(settings.notifyEmail, renderDigest(list, overview(db), process.env.PUBLIC_URL));
+    await send(settings.notifyEmail, renderDigest(list, overview(db), settings.publicUrl));
   } catch (err) {
     db.prepare('INSERT INTO notify_runs (run_date, sent, warnings, error) VALUES (?, 0, ?, ?)').run(runDate, list.length, String(err.message));
     throw err;

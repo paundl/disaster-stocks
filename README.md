@@ -12,7 +12,7 @@ Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine ander
 
 ## Funktionen
 
-- **Empfehlung nach ZSV**: Grundvorrat für 14 Tage pro Person (Wasser, Mehl, Reis, Nudeln, Konserven, Hygiene, Hausapotheke, Licht, Radio, Bargeld …), automatisch hochgerechnet auf Erwachsene, Kinder und die gewünschte Dauer (3, 5, 7, 10 oder 14 Tage).
+- **Zwei Empfehlungslisten** (in den Einstellungen wählbar): die **Kompaktliste** (Standard, rund 25 Einträge, das Wesentliche) und die ausführliche **Zivilschutz-Liste** nach ZSV. Beide enthalten nur Lebensmittel, die ungekühlt mindestens 6 Monate halten, mit wenig Fleisch und viel Hülsenfrüchten. Mengen werden automatisch auf Erwachsene, Kinder und die gewünschte Dauer (3, 5, 7, 10 oder 14 Tage) hochgerechnet.
 - **Bestand mit Chargen**: Jede Einlagerung mit Menge, **MHD** und Lagerort (Keller, Dachboden …).
 - **„Autark für X Tage“**: Berechnet aus Wasser (2,5 l/Person/Tag) und Kalorien (≈ 2.200 kcal/Person/Tag).
 - **MHD-Warnungen**: abgelaufen / läuft bald ab (Schwelle einstellbar).
@@ -72,4 +72,4 @@ Empfänger, Uhrzeit, Vorwarnzeit und Erinnerungsintervall stellst du in der App 
 - [oesterreich.gv.at – Verhalten bei Blackout](https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500329) (10–14 Tage, 2,5 l Wasser pro Person und Tag, Bargeld, Licht, Radio)
 - Landes-Zivilschutzverbände (z. B. [Steiermark](https://www.zivilschutz.steiermark.at)) – Checklisten Hausapotheke, Energie, Dokumente
 
-Die Liste steht in [`server/src/catalog.js`](server/src/catalog.js) und lässt sich dort leicht anpassen. Tomatensauce ist als Ergänzung markiert, sie ist nicht Teil der offiziellen ZSV-Liste.
+Beide Listen stehen in [`server/src/catalog.js`](server/src/catalog.js) und lassen sich dort leicht anpassen. Ergänzungen, die nicht Teil der offiziellen ZSV-Liste sind (z. B. Volleipulver, Linsen, Tomatensauce), sind als solche markiert.

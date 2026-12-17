@@ -1,4 +1,4 @@
-import { CATALOG, CATALOG_BY_KEY, CATEGORIES, requiredAmount, effectivePersons, headcount } from './catalog.js';
+import { CATALOG_BY_KEY, CATEGORIES, activeCatalog, activeList, requiredAmount, effectivePersons, headcount } from './catalog.js';
 import { getSettings, tx } from './db.js';
 import { openTasks } from './tasks.js';
 
@@ -38,8 +38,11 @@ function mapArticle(row, batches, settings) {
     .sort((a, b) => (a.best_before ?? '9999').localeCompare(b.best_before ?? '9999'));
   const total = round(sorted.reduce((s, b) => s + b.quantity, 0));
   const usable = round(sorted.filter((b) => !b.best_before || b.best_before >= now).reduce((s, b) => s + b.quantity, 0));
-  const catalog = row.catalog_key ? CATALOG_BY_KEY[row.catalog_key] : null;
-  const recommended = catalog ? requiredAmount(catalog, settings) : null;
+  const base = row.catalog_key ? CATALOG_BY_KEY[row.catalog_key] : null;
+  // Sollmenge nur, wenn der Artikel selbst in der gewählten Liste steht (nicht bloß angerechnet wird)
+  const listed = row.catalog_key ? activeCatalog(settings).find((c) => c.key === row.catalog_key) : null;
+  const catalog = listed ?? base;
+  const recommended = listed ? requiredAmount(listed, settings) : null;
   const target = row.target_override ?? recommended;
   const nextExpiry = sorted.find((b) => b.best_before)?.best_before ?? null;
   let rotationDue = null;
@@ -104,8 +107,9 @@ export function getArticle(db, id) {
 }
 
 export function createArticle(db, input) {
-  const catalog = input.catalogKey ? CATALOG_BY_KEY[input.catalogKey] : null;
-  if (input.catalogKey && !catalog) throw httpError(400, 'Unbekannter Katalogartikel');
+  const base = input.catalogKey ? CATALOG_BY_KEY[input.catalogKey] : null;
+  if (input.catalogKey && !base) throw httpError(400, 'Unbekannter Katalogartikel');
+  const catalog = base ? (activeCatalog(getSettings(db)).find((c) => c.key === base.key) ?? base) : null;
   const name = (input.name ?? catalog?.name ?? '').trim();
   if (!name) throw httpError(400, 'Name fehlt');
   const res = db
@@ -288,10 +292,11 @@ export function overview(db) {
     byCatalog.set(a.catalogKey, (byCatalog.get(a.catalogKey) ?? 0) + a.usable);
   }
 
-  const items = CATALOG.map((c) => {
+  const items = activeCatalog(settings).map((c) => {
+    const keys = [c.key, ...(c.covers ?? [])];
     const required = requiredAmount(c, settings);
-    const have = round(byCatalog.get(c.key) ?? 0);
-    const tracked = articles.some((a) => a.catalogKey === c.key);
+    const have = round(keys.reduce((s, key) => s + (byCatalog.get(key) ?? 0), 0));
+    const tracked = articles.some((a) => keys.includes(a.catalogKey));
     return {
       key: c.key,
       name: c.name,
@@ -328,6 +333,7 @@ export function overview(db) {
 
   return {
     settings,
+    list: activeList(settings),
     persons: { adults: settings.adults, children: settings.children, effective: persons, headcount: headcount(settings) },
     targetDays: settings.days,
     readiness,

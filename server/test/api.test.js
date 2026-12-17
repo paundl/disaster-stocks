@@ -28,7 +28,7 @@ async function setup({ anonymous = false } = {}) {
 
 test('Empfehlung skaliert mit Personen und Tagen', async () => {
   const { call, close } = await setup();
-  await call('PUT', '/settings', { adults: 2, children: 0, days: 14 });
+  await call('PUT', '/settings', { adults: 2, children: 0, days: 14, list: 'zsv' });
   let o = (await call('GET', '/overview')).body;
   const mehl = o.categories.flatMap((c) => c.items).find((i) => i.key === 'mehl');
   assert.equal(mehl.required, 2);
@@ -69,6 +69,7 @@ test('Bestand, MHD-Warnungen, FIFO-Verbrauch und Rotation', async () => {
 
 test('Abgelaufene Ware zählt nicht und Einkaufsliste zeigt Fehlendes', async () => {
   const { call, close } = await setup();
+  await call('PUT', '/settings', { list: 'zsv' });
   await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 3, bestBefore: addDays(today(), -1) } });
   const w = (await call('GET', '/warnings')).body;
   assert.equal(w[0].type, 'expired');
@@ -212,4 +213,40 @@ test('Lebensmittel im Katalog halten mindestens 6 Monate', async () => {
   for (const c of CATALOG.filter((x) => food.includes(x.category) && x.amount !== null)) {
     assert.ok((c.shelfMonths ?? 0) >= 6, `${c.name} hält nur ${c.shelfMonths} Monate`);
   }
+});
+
+test('Kompaktliste ist Standard, Sammeleinträge rechnen verwandte Artikel an, ZSV-Liste wählbar', async () => {
+  const { call, close } = await setup();
+  let cat = (await call('GET', '/catalog')).body;
+  assert.equal(cat.list.id, 'kompakt');
+  assert.equal(cat.lists.length, 2);
+  assert.ok(cat.catalog.length < 30);
+  // Nudeln zählen auf „Reis und Nudeln“ (2 Erwachsene × 1,5 kg = 3 kg)
+  await call('POST', '/articles', { catalogKey: 'teigwaren', batch: { quantity: 1 } });
+  const reis = (await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 0.5 } })).body;
+  assert.equal(reis.name, 'Reis und Nudeln');
+  assert.equal(reis.recommended ?? reis.target, 3);
+  let o = (await call('GET', '/overview')).body;
+  let item = o.categories.flatMap((c) => c.items).find((i) => i.key === 'reis');
+  assert.equal(item.required, 3);
+  assert.equal(item.have, 1.5);
+  assert.equal(o.categories.flatMap((c) => c.items).find((i) => i.key === 'teigwaren'), undefined);
+  // Wechsel auf die ausführliche Liste
+  await call('PUT', '/settings', { list: 'zsv' });
+  cat = (await call('GET', '/catalog')).body;
+  assert.equal(cat.list.id, 'zsv');
+  o = (await call('GET', '/overview')).body;
+  item = o.categories.flatMap((c) => c.items).find((i) => i.key === 'reis');
+  assert.equal(item.required, 1);
+  assert.equal(item.have, 0.5);
+  // Unbekannte Liste wird ignoriert
+  await call('PUT', '/settings', { list: 'gibtsnicht' });
+  assert.equal((await call('GET', '/settings')).body.list, 'zsv');
+  close();
+});
+
+test('Alle Einträge beider Listen verweisen auf bekannte Katalogartikel', async () => {
+  const { LISTS, CATALOG_BY_KEY } = await import('../src/catalog.js');
+  for (const list of Object.values(LISTS))
+    for (const e of list.entries) for (const key of [e.key, ...(e.covers ?? [])]) assert.ok(CATALOG_BY_KEY[key], `${list.id}: ${key}`);
 });

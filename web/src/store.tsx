@@ -28,7 +28,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
-      const [o, a, c] = await Promise.all([api.overview(), api.articles(), catalog ? Promise.resolve(catalog) : api.catalog()]);
+      // Katalog jedes Mal laden: er hängt von der gewählten Empfehlungsliste ab
+      const [o, a, c] = await Promise.all([api.overview(), api.articles(), api.catalog()]);
       setOverview(o);
       setArticles(a);
       setCatalog(c);
@@ -38,7 +39,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [catalog]);
+  }, []);
 
   useEffect(() => {
     void refresh();

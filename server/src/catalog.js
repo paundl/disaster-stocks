@@ -33,6 +33,11 @@ export const SOURCES = [
     url: 'https://www.zivilschutz.steiermark.at',
   },
   {
+    id: 'kompakt',
+    name: 'Kompaktliste dieser App – pragmatisch nach gängigen Prepping-Grundsätzen (Wasser, essfertige Kalorien, Eiweiß aus Hülsenfrüchten, Kochen, Licht, Info)',
+    url: '',
+  },
+  {
     id: 'extra',
     name: 'Ergänzung dieser App (nicht Teil der offiziellen Listen)',
     url: '',
@@ -311,6 +316,79 @@ export const CATALOG = [
 ];
 
 export const CATALOG_BY_KEY = Object.fromEntries(CATALOG.map((c) => [c.key, c]));
+
+// Empfehlungslisten. Beide verweisen auf Artikel aus CATALOG, damit erfasste Vorräte beim Wechsel
+// der Liste weiter zählen. Ein Listeneintrag kann Name, Menge, kcal und Hinweis überschreiben;
+// covers: weitere Katalogartikel, die auf diesen Eintrag angerechnet werden (z. B. Nudeln auf „Reis und Nudeln“).
+const k = (key, over = {}) => ({ key, ...over });
+
+export const LISTS = {
+  kompakt: {
+    id: 'kompakt',
+    name: 'Kompaktliste',
+    description: 'Das Wesentliche in rund 25 Einträgen: ungekühlt mindestens 6 Monate haltbar, wenig Fleisch, möglichst kalt essbar.',
+    entries: [
+      k('wasser', { source: 'kompakt' }),
+      k('haferflocken', { amount: 1, source: 'kompakt', note: 'Frühstück: kalt über Nacht eingeweicht.' }),
+      k('reis', { name: 'Reis und Nudeln', amount: 1.5, kcal: 3550, covers: ['teigwaren'], source: 'kompakt' }),
+      k('knaeckebrot', { name: 'Knäckebrot oder Zwieback', amount: 1, kcal: 3700, covers: ['zwieback', 'brot'], source: 'kompakt' }),
+      k('huelsenfruechte', {
+        name: 'Bohnen, Kichererbsen, Linsen (Dose / Glas)',
+        amount: 3,
+        covers: ['linsen'],
+        source: 'kompakt',
+        note: 'Haupt-Eiweißquelle: vorgekocht und kalt essbar. Getrocknete rote Linsen garen in 10–15 Minuten.',
+      }),
+      k('fischkonserven', { name: 'Fischkonserven (Thunfisch, Sardinen)', source: 'kompakt' }),
+      k('gemuesekonserven', {
+        name: 'Gemüse- und Tomatenkonserven, Sauerkraut',
+        amount: 2,
+        covers: ['tomatensauce', 'salate', 'kartoffelkonserven'],
+        source: 'kompakt',
+      }),
+      k('obstkonserven', { name: 'Obstkonserven und Trockenobst', amount: 1.5, kcal: 1400, covers: ['trockenfruechte'], source: 'kompakt' }),
+      k('nuesse', { name: 'Erdnussbutter und Nüsse', amount: 0.5, source: 'kompakt', note: 'Sehr viele Kalorien auf wenig Platz.' }),
+      k('speiseoel', { covers: ['butterschmalz'], source: 'kompakt' }),
+      k('milchpulver', { amount: 0.5, source: 'kompakt' }),
+      k('zucker', { name: 'Zucker, Honig, Schokolade', covers: ['marmelade'], source: 'kompakt' }),
+      k('suppen', { name: 'Eintöpfe in der Dose (vegetarisch)', amount: 2, kcal: 800, source: 'kompakt', note: 'Fertige warme Mahlzeit, zur Not kalt essbar.' }),
+      k('salz', { name: 'Salz, Gewürze, Brühwürfel, Tee, Kaffee', covers: ['tee', 'essig'], source: 'kompakt' }),
+      k('wasseraufbereitung', { name: 'Wasserentkeimung (Tabletten oder Filter)', source: 'kompakt' }),
+      k('kocher', { name: 'Gaskocher', source: 'kompakt' }),
+      k('brennstoff', { name: 'Gaskartuschen', source: 'kompakt' }),
+      k('taschenlampe', { name: 'Stirnlampe', source: 'kompakt' }),
+      k('batterien', { source: 'kompakt' }),
+      k('radio', { source: 'kompakt' }),
+      k('powerbank', { source: 'kompakt' }),
+      k('medikamente', { name: 'Medikamente (1 Monat) und Erste-Hilfe-Set', covers: ['erstehilfe'], source: 'kompakt' }),
+      k('klopapier', { name: 'Klopapier, Feuchttücher, Müllsäcke (Not-Toilette)', covers: ['muellsaecke'], source: 'kompakt' }),
+      k('bargeld', { name: 'Bargeld und Dokumentenmappe', covers: ['dokumentenmappe'], source: 'kompakt' }),
+    ],
+  },
+  zsv: {
+    id: 'zsv',
+    name: 'Zivilschutz-Liste (ausführlich)',
+    description: 'Angelehnt an die Broschüre „Bevorratung“ des Österreichischen Zivilschutzverbands, angepasst: nur ungekühlt mindestens 6 Monate Haltbares, wenig Fleisch.',
+    entries: CATALOG.map((c) => k(c.key)),
+  },
+};
+
+export const DEFAULT_LIST = 'kompakt';
+
+/** Einträge der in den Einstellungen gewählten Liste, mit Überschreibungen aufgelöst. */
+export function activeCatalog(settings = {}) {
+  const list = LISTS[settings.list] ?? LISTS[DEFAULT_LIST];
+  return list.entries.map(({ key, ...over }) => ({ ...CATALOG_BY_KEY[key], covers: [], ...over }));
+}
+
+export function activeList(settings = {}) {
+  const list = LISTS[settings.list] ?? LISTS[DEFAULT_LIST];
+  return { id: list.id, name: list.name, description: list.description };
+}
+
+export function listOptions() {
+  return Object.values(LISTS).map(({ id, name, description }) => ({ id, name, description }));
+}
 
 // Kinder zählen bei Lebensmitteln und Wasser anteilig
 export const CHILD_FACTOR = 0.6;

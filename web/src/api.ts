@@ -14,6 +14,13 @@ export interface CatalogEntry {
   note: string;
   source: string;
   essential: boolean;
+  covers?: string[];
+}
+
+export interface ListInfo {
+  id: string;
+  name: string;
+  description: string;
 }
 
 export interface Category {
@@ -34,6 +41,8 @@ export interface Catalog {
   categories: Category[];
   sources: Source[];
   childFactor: number;
+  list: ListInfo;
+  lists: ListInfo[];
 }
 
 export interface Settings {
@@ -47,6 +56,7 @@ export interface Settings {
   notifyHour: number;
   renotifyDays: number;
   locations: string[];
+  list: string;
 }
 
 export interface Batch {
@@ -155,6 +165,7 @@ export interface OverviewItem {
 
 export interface Overview {
   settings: Settings;
+  list: ListInfo;
   persons: { adults: number; children: number; effective: number; headcount: number };
   targetDays: number;
   readiness: number;

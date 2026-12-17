@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
-import { CATALOG, CATEGORIES, SOURCES, CHILD_FACTOR } from './catalog.js';
+import { CATEGORIES, SOURCES, CHILD_FACTOR, LISTS, activeCatalog, activeList, listOptions } from './catalog.js';
 import { getSettings, saveSettings } from './db.js';
 import * as stock from './stock.js';
 import * as tasks from './tasks.js';
@@ -56,7 +56,19 @@ export function createApp(db, { publicDir } = {}) {
 
   const id = (req) => Number(req.params.id);
 
-  app.get('/api/catalog', h(() => ({ catalog: CATALOG, categories: CATEGORIES, sources: SOURCES, childFactor: CHILD_FACTOR })));
+  app.get('/api/catalog', h(() => {
+    const settings = getSettings(db);
+    const list = activeList(settings);
+    const sourceIds = list.id === 'kompakt' ? ['kompakt', 'oegv'] : SOURCES.map((s) => s.id).filter((id) => id !== 'kompakt');
+    return {
+      catalog: activeCatalog(settings),
+      categories: CATEGORIES,
+      sources: SOURCES.filter((s) => sourceIds.includes(s.id)),
+      childFactor: CHILD_FACTOR,
+      list,
+      lists: listOptions(),
+    };
+  }));
   app.get('/api/settings', h(() => getSettings(db)));
   app.put('/api/settings', h((req) => saveSettings(db, sanitizeSettings(req.body))));
 
@@ -65,7 +77,7 @@ export function createApp(db, { publicDir } = {}) {
   app.get('/api/tasks', h(() => ({ open: tasks.openTasks(db), done: tasks.doneTasks(db) })));
   app.post('/api/tasks/:id/done', h((req) => tasks.completeTask(db, id(req), { ...(req.body ?? {}), userId: req.user.id })));
   app.post('/api/tasks/:id/reopen', h((req) => tasks.reopenTask(db, id(req))));
-  app.get('/api/recipes', h(() => recipesWithAvailability(stock.listArticles(db))));
+  app.get('/api/recipes', h(() => recipesWithAvailability(stock.listArticles(db), getSettings(db))));
   app.get('/api/shopping-list', h(() => stock.shoppingList(db)));
   app.get('/api/history', h(() => stock.history(db)));
 
@@ -117,6 +129,7 @@ function sanitizeSettings(body = {}) {
   if ('notifyEnabled' in body) out.notifyEnabled = Boolean(body.notifyEnabled);
   if ('notifyHour' in body) out.notifyHour = intIn(body.notifyHour, 0, 23);
   if ('renotifyDays' in body) out.renotifyDays = intIn(body.renotifyDays, 1, 90);
+  if ('list' in body && Object.hasOwn(LISTS, body.list)) out.list = body.list;
   if ('locations' in body && Array.isArray(body.locations))
     out.locations = body.locations.map((l) => String(l).trim()).filter(Boolean).slice(0, 30);
   return out;

@@ -1,3 +1,5 @@
+import { activeCatalog } from './catalog.js';
+
 // Gerichte aus dem Krisenvorrat – möglichst ohne oder mit wenig Hitze (kein Strom!).
 // heat: 'kalt' = gar keine Hitze, 'heisswasser' = nur Wasser erhitzen (Kocher, Thermoskanne),
 //       'kocher' = kurz auf dem Notkocher kochen (ca. 10–20 Minuten)
@@ -254,9 +256,16 @@ export const TIPS = [
   'Den Notkocher nur im Freien oder bei guter Lüftung verwenden – Kohlenmonoxid ist unsichtbar und geruchlos.',
 ];
 
-export function recipesWithAvailability(articles) {
+export function recipesWithAvailability(articles, settings = {}) {
   const have = new Map();
-  for (const a of articles) if (a.catalogKey) have.set(a.catalogKey, (have.get(a.catalogKey) ?? 0) + a.usable);
+  const add = (key, n) => have.set(key, (have.get(key) ?? 0) + n);
+  // Sammeleinträge der gewählten Liste (z. B. „Reis und Nudeln“) zählen auch für die angerechneten Artikel
+  const covers = Object.fromEntries(activeCatalog(settings).map((c) => [c.key, c.covers ?? []]));
+  for (const a of articles) {
+    if (!a.catalogKey) continue;
+    add(a.catalogKey, a.usable);
+    for (const key of covers[a.catalogKey] ?? []) add(key, a.usable);
+  }
   const recipes = RECIPES.map((r) => {
     const ingredients = r.ingredients.map((x) => ({ ...x, available: x.key ? (have.get(x.key) ?? 0) > 0 : null }));
     const missing = ingredients.filter((x) => x.key && !x.optional && !x.available).map((x) => x.label);

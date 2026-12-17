@@ -10,6 +10,11 @@
 // amount: null = reiner Checklisten-Punkt ("nach Bedarf")
 // kcal: Energie pro Einheit (Richtwerte), für die Berechnung "Nahrung reicht für X Tage"
 // shelfMonths: typische Haltbarkeit, Vorschlag für MHD und Rotation
+//
+// Regel dieser App: Lebensmittel im Vorrat halten mindestens 6 Monate und brauchen keinen
+// Kühlschrank (im Blackout fällt er aus). Joghurt, Topfen, Eier, Butter, Käse, Speck, Dauerwurst
+// und frische Kartoffeln und Zwiebeln aus der ZSV-Liste sind deshalb durch haltbare Alternativen
+// ersetzt. Was frischer ist, hat man zuhause – oder eben nicht.
 
 export const SOURCES = [
   {
@@ -40,7 +45,7 @@ export const CATEGORIES = [
     id: 'wasser',
     name: 'Wasser & Getränke',
     icon: '💧',
-    suggestions: ['Mineralwasser still (1,5-l-Flaschen, leicht zu tragen)', 'Saft im Tetrapak', 'Instant-Eistee- oder Iso-Pulver (in kaltem Wasser löslich)', 'Wasserkanister 10–20 l mit Hahn zum Selbstbefüllen'],
+    suggestions: ['Mineralwasser still (1,5-l-Flaschen, leicht zu tragen)', 'Orangen- oder Multivitaminsaft im Tetrapak (Vitamin C)', 'Instant-Eistee- oder Iso-Pulver (in kaltem Wasser löslich)', 'Wasserkanister 10–20 l mit Hahn zum Selbstbefüllen'],
   },
   {
     id: 'getreide',
@@ -52,25 +57,25 @@ export const CATEGORIES = [
     id: 'milch',
     name: 'Milchprodukte',
     icon: '🥛',
-    suggestions: ['Milchpulver (kalt anrührbar)', 'H-Milch in kleinen Packungen (schnell aufgebraucht)', 'Hartkäse am Stück (Parmesan, Bergkäse), hält ungekühlt mehrere Tage', 'Schmelzkäse-Ecken und Streichkäse in der Tube'],
+    suggestions: ['Magermilchpulver (kalt anrührbar, hält länger als Vollmilchpulver)', 'Magermilchpulver mit wenig Wasser dick angerührt als Topfen-Ersatz', 'H-Milch in kleinen Packungen (schnell aufgebraucht)', 'Volleipulver statt Eier (1 Teil Pulver, 3 Teile Wasser)'],
   },
   {
     id: 'fleisch',
     name: 'Fleisch, Fisch & Eiweiß',
     icon: '🥫',
-    suggestions: ['Thunfisch in Öl (Dose) – essfertig, viel Eiweiß', 'Sardinen, Makrelen, Hering in Tomatensauce', 'Corned Beef, Frühstücksfleisch, Hühnerfleisch in der Dose', 'Kabanossi, Landjäger, Salami am Stück (ungekühlt haltbar)', 'Erdnussbutter (sehr eiweiß- und kalorienreich)'],
+    suggestions: ['Thunfisch in Öl (Dose) – essfertig, viel Eiweiß', 'Sardinen mit Gräten (liefern Calcium, Ersatz für Käse), Makrelen, Hering in Tomatensauce', 'Corned Beef, Frühstücksfleisch, Hühnerfleisch in der Dose', 'Leberwurst oder Hausmacher im Glas statt Dauerwurst', 'Erdnussbutter (sehr eiweiß- und kalorienreich)'],
   },
   {
     id: 'gemuese',
     name: 'Gemüse, Obst & Hülsenfrüchte',
     icon: '🥕',
-    suggestions: ['Bohnen, Kichererbsen, Linsen aus Dose oder Glas – vorgekocht, kalt essbar (getrocknete brauchen 1–2 h Kochzeit!)', 'Mais, Erbsen, Rote Rüben, Essiggurken, Sauerkraut im Glas', 'Zwiebeln und Knoblauch (halten kühl und dunkel Wochen)', 'Pfirsiche, Mandarinen, Apfelmus in Dose oder Glas', 'Nüsse, Studentenfutter, Trockenobst'],
+    suggestions: ['Bohnen, Kichererbsen, Linsen aus Dose oder Glas – vorgekocht, kalt essbar (getrocknete brauchen 1–2 h Kochzeit!)', 'Mais, Erbsen, Rote Rüben, Essiggurken, Sauerkraut im Glas', 'Kartoffeln im Glas (vorgekocht)', 'Röstzwiebeln, Zwiebel- und Knoblauchgranulat', 'Pfirsiche, Mandarinen, Apfelmus in Dose oder Glas', 'Nüsse, Studentenfutter, Trockenobst'],
   },
   {
     id: 'fette',
     name: 'Öle & Fette',
     icon: '🫒',
-    suggestions: ['Raps- oder Olivenöl in kleinen Flaschen', 'Butterschmalz (ungekühlt monatelang haltbar)', 'Kokosfett'],
+    suggestions: ['Raps- oder Olivenöl in kleinen Flaschen', 'Butterschmalz oder Ghee im Glas (ungekühlt monatelang haltbar)', 'Kokosfett'],
   },
   {
     id: 'sonstiges',
@@ -114,7 +119,11 @@ export const CATALOG = [
     source: 'oegv',
     note: '2,5 l pro Person und Tag zum Trinken und Kochen. Der ZSV nennt mindestens 14 l Mineralwasser + 7 l Saft für 14 Tage.',
   }),
-  f('saft', 'wasser', 'Frucht- und Gemüsesäfte', 'l', 7, { kcal: 450, shelfMonths: 12 }),
+  f('saft', 'wasser', 'Frucht- und Gemüsesäfte', 'l', 7, {
+    kcal: 450,
+    shelfMonths: 12,
+    note: 'Tipp: Orangen- oder Multivitaminsaft – eine der wenigen haltbaren Vitamin-C-Quellen im Vorrat.',
+  }),
   f('wasseraufbereitung', 'wasser', 'Wasserentkeimungstabletten (z. B. Micropur)', 'Pkg', 1, {
     maintenanceMonths: 12,
     maintenanceText: 'Ablaufdatum prüfen, Packung unbeschädigt?',
@@ -125,9 +134,14 @@ export const CATALOG = [
   }),
 
   // Getreide & Brot
-  f('mehl', 'getreide', 'Mehl / Grieß', 'kg', 1, { kcal: 3500, shelfMonths: 12, essential: true }),
+  f('mehl', 'getreide', 'Mehl / Grieß', 'kg', 1, {
+    kcal: 3500,
+    shelfMonths: 12,
+    essential: true,
+    note: 'Weißmehl (W480/W700) hält trocken gelagert weit über das MHD hinaus, Vollkornmehl nur 4–6 Monate.',
+  }),
   f('reis', 'getreide', 'Reis', 'kg', 0.5, { kcal: 3500, shelfMonths: 24, essential: true }),
-  f('haferflocken', 'getreide', 'Haferflocken', 'kg', 0.5, { kcal: 3700, shelfMonths: 12 }),
+  f('haferflocken', 'getreide', 'Haferflocken', 'kg', 0.5, { kcal: 3700, shelfMonths: 12, note: 'Werden wegen des Fettgehalts nach etwa einem Jahr ranzig – laufend verbrauchen und nachkaufen.' }),
   f('teigwaren', 'getreide', 'Teigwaren', 'kg', 0.5, { kcal: 3600, shelfMonths: 24, essential: true }),
   f('brot', 'getreide', 'Brot (vakuumverpackt)', 'kg', 1, { kcal: 2400, shelfMonths: 6 }),
   f('knaeckebrot', 'getreide', 'Knäckebrot', 'kg', 0.5, { kcal: 3500, shelfMonths: 12 }),
@@ -136,22 +150,45 @@ export const CATALOG = [
 
   // Milchprodukte
   f('haltbarmilch', 'milch', 'Haltbarmilch (H-Milch)', 'l', 2, { kcal: 640, shelfMonths: 6 }),
-  f('milchpulver', 'milch', 'Milchpulver', 'kg', 0.5, { kcal: 4900, shelfMonths: 18 }),
-  f('streichkaese', 'milch', 'Streichkäse', 'kg', 0.5, { kcal: 2500, shelfMonths: 6 }),
-  f('hartkaese', 'milch', 'Hartkäse', 'kg', 0.5, { kcal: 4000, shelfMonths: 6 }),
-  f('joghurt', 'milch', 'Joghurt', 'kg', 0.5, { kcal: 700, shelfMonths: 1 }),
-  f('topfen', 'milch', 'Topfen', 'kg', 0.25, { kcal: 1000, shelfMonths: 1 }),
+  f('milchpulver', 'milch', 'Milchpulver (am besten Magermilchpulver)', 'kg', 1, {
+    kcal: 4000,
+    shelfMonths: 24,
+    note: 'Ersetzt Joghurt, Topfen und Käse: rund 35 g Eiweiß pro 100 g, dazu Calcium. Mit wenig Wasser dick angerührt wie Topfen verwendbar. Magermilchpulver hält länger als Vollmilchpulver.',
+  }),
+  f('volleipulver', 'milch', 'Volleipulver (Ei-Ersatz)', 'kg', 0.12, {
+    kcal: 5900,
+    shelfMonths: 60,
+    source: 'extra',
+    note: 'Ersetzt frische Eier: ca. 12 g Pulver + 3 EL Wasser = 1 Ei, 120 g ≈ 10 Eier. Nur zum Kochen und Backen.',
+  }),
 
   // Fleisch & Fisch
-  f('cornedbeef', 'fleisch', 'Corned Beef / Fleischkonserven', 'kg', 0.5, { kcal: 2000, shelfMonths: 36 }),
-  f('speck', 'fleisch', 'Geräuchertes / Speck', 'kg', 0.5, { kcal: 3500, shelfMonths: 3 }),
-  f('dauerwurst', 'fleisch', 'Dauerwurst', 'kg', 0.25, { kcal: 4500, shelfMonths: 3 }),
-  f('fischkonserven', 'fleisch', 'Fischkonserven', 'kg', 0.25, { kcal: 2000, shelfMonths: 36 }),
+  f('cornedbeef', 'fleisch', 'Corned Beef / Fleischkonserven', 'kg', 0.75, { kcal: 2000, shelfMonths: 36 }),
+  f('wurstkonserven', 'fleisch', 'Wurst im Glas oder in der Dose (Leberwurst, Hausmacher)', 'kg', 0.5, {
+    kcal: 3000,
+    shelfMonths: 24,
+    source: 'extra',
+    note: 'Ersetzt Speck und Dauerwurst, die ungekühlt nur wenige Monate halten.',
+  }),
+  f('fischkonserven', 'fleisch', 'Fischkonserven', 'kg', 0.5, {
+    kcal: 2000,
+    shelfMonths: 36,
+    note: 'Sardinen mit Gräten liefern Calcium (Ersatz für Käse), Makrele und Hering Omega-3 und Vitamin D.',
+  }),
 
   // Gemüse, Obst & Hülsenfrüchte
-  f('kartoffeln', 'gemuese', 'Kartoffeln', 'kg', 1, { kcal: 750, shelfMonths: 3 }),
+  f('kartoffelkonserven', 'gemuese', 'Kartoffeln im Glas oder in der Dose', 'kg', 1, {
+    kcal: 650,
+    shelfMonths: 24,
+    note: 'Ersetzt frische Kartoffeln, die im Keller keimen. Vorgekocht, nur erwärmen oder kalt als Salat.',
+  }),
   f('kartoffelpueree', 'gemuese', 'Kartoffelpüree (Pulver)', 'Pkg', 1, { kcal: 1000, shelfMonths: 12 }),
-  f('gemuesekonserven', 'gemuese', 'Gemüsekonserven', 'kg', 1.5, { kcal: 300, shelfMonths: 36, essential: true }),
+  f('gemuesekonserven', 'gemuese', 'Gemüsekonserven', 'kg', 1.5, {
+    kcal: 300,
+    shelfMonths: 36,
+    essential: true,
+    note: 'Aufgussflüssigkeit mitverwenden (Suppe, Sauce) – darin stecken die wasserlöslichen Vitamine. Rote Rüben und Mais verlieren beim Einkochen kaum Vitamin C.',
+  }),
   f('tomatensauce', 'gemuese', 'Tomatensauce / passierte Tomaten', 'kg', 0.5, {
     kcal: 350,
     shelfMonths: 24,
@@ -163,24 +200,31 @@ export const CATALOG = [
     shelfMonths: 36,
     note: 'Tipp: aus Dose oder Glas kaufen – vorgekocht und kalt essbar. Getrocknete brauchen 1–2 Stunden Kochzeit und viel Brennstoff.',
   }),
-  f('zwiebeln', 'gemuese', 'Zwiebeln & Knoblauch', 'kg', 0.5, {
-    kcal: 400,
-    shelfMonths: 3,
+  f('zwiebelgranulat', 'gemuese', 'Röstzwiebeln, Zwiebel- & Knoblauchgranulat', 'Pkg', 2, {
+    scope: 'household',
+    shelfMonths: 24,
     source: 'extra',
-    note: 'Ergänzung der App – geben kalten Gerichten wie Bohnensalat Geschmack. Kühl und dunkel lagern.',
+    note: 'Ergänzung der App statt frischer Zwiebeln – geben kalten Gerichten wie Bohnensalat Geschmack.',
   }),
-  f('salate', 'gemuese', 'Salate im Glas', 'kg', 1, { kcal: 200, shelfMonths: 24 }),
+  f('salate', 'gemuese', 'Salate im Glas (Sauerkraut, Rote Rüben, Paprika)', 'kg', 1, {
+    kcal: 200,
+    shelfMonths: 24,
+    note: 'Sauerkraut, Rote Rüben und Paprika aus dem Glas liefern Vitamin C, das sonst im Vorrat knapp ist.',
+  }),
   f('obstkonserven', 'gemuese', 'Obstkonserven', 'kg', 1, { kcal: 700, shelfMonths: 24 }),
   f('trockenfruechte', 'gemuese', 'Trockenfrüchte', 'kg', 0.5, { kcal: 2800, shelfMonths: 12 }),
-  f('nuesse', 'gemuese', 'Nüsse', 'kg', 0.25, { kcal: 6000, shelfMonths: 12 }),
+  f('nuesse', 'gemuese', 'Nüsse', 'kg', 0.25, { kcal: 6000, shelfMonths: 12, note: 'Ganze Nüsse halten länger als gehackte oder gemahlene. Ranzig oder schimmlig: wegwerfen.' }),
 
   // Öle & Fette
   f('speiseoel', 'fette', 'Speiseöl', 'l', 0.5, { kcal: 8200, shelfMonths: 12 }),
-  f('butter', 'fette', 'Butter / Margarine (oder Butterschmalz)', 'kg', 0.25, { kcal: 7400, shelfMonths: 3 }),
+  f('butterschmalz', 'fette', 'Butterschmalz / Ghee', 'kg', 0.25, {
+    kcal: 9000,
+    shelfMonths: 9,
+    note: 'Ersetzt Butter und Margarine, die gekühlt werden müssen. Hält ungekühlt etwa 9 Monate.',
+  }),
 
   // Sonstige Lebensmittel
   f('zucker', 'sonstiges', 'Zucker', 'kg', 1, { kcal: 4000, shelfMonths: 60 }),
-  f('eier', 'sonstiges', 'Eier', 'Stk', 10, { kcal: 80, shelfMonths: 1 }),
   f('marmelade', 'sonstiges', 'Marmelade / Honig', 'kg', 0.5, { kcal: 2800, shelfMonths: 24 }),
   f('tee', 'sonstiges', 'Tee / Kaffee / Kakao', 'kg', 0.5, { shelfMonths: 24 }),
   f('aufstriche', 'sonstiges', 'Brotaufstriche', 'kg', 0.5, { kcal: 3000, shelfMonths: 12 }),

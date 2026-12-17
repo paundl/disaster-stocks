@@ -14,7 +14,7 @@ const i = (key, label, amount, optional = false) => ({ key, label, amount, optio
 export const RECIPES = [
   {
     id: 'bohnensalat',
-    name: 'Bohnensalat mit Zwiebeln',
+    name: 'Bohnensalat mit Röstzwiebeln',
     heat: 'kalt',
     minutes: 10,
     protein: 'hoch',
@@ -22,14 +22,14 @@ export const RECIPES = [
     intro: 'Der Krisen-Klassiker: Bohnen aus der Dose sind schon gekocht – nur noch anmachen.',
     ingredients: [
       i('huelsenfruechte', 'Bohnen aus der Dose (Kidney, weiße oder Käferbohnen), abgetropft', '1 Dose (ca. 250 g)'),
-      i('zwiebeln', 'Zwiebel, fein geschnitten', '½ Stück'),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1–2 EL'),
       i('essig', 'Essig', '1–2 EL'),
       i('speiseoel', 'Öl (Kürbiskernöl, wenn vorhanden!)', '1–2 EL'),
       i(null, 'Salz, Pfeffer', 'nach Geschmack'),
     ],
     steps: [
       'Bohnen abgießen und kurz mit etwas Wasser abspülen (das Wasser kann zum Händewaschen weiterverwendet werden).',
-      'Zwiebel fein schneiden und mit Essig, Öl, Salz und Pfeffer verrühren.',
+      'Zwiebelgranulat mit Essig, Öl, Salz und Pfeffer verrühren (Röstzwiebeln erst zum Schluss darüberstreuen, damit sie knusprig bleiben).',
       'Mit den Bohnen mischen und 5 Minuten ziehen lassen. Dazu passen Knäckebrot oder Zwieback.',
     ],
   },
@@ -45,7 +45,7 @@ export const RECIPES = [
       i('fischkonserven', 'Thunfisch in Öl', '1 Dose'),
       i('huelsenfruechte', 'Weiße Bohnen oder Kichererbsen (Dose)', '½ Dose'),
       i('gemuesekonserven', 'Mais oder Erbsen (Dose)', '3 EL', true),
-      i('zwiebeln', 'Zwiebel', '¼ Stück', true),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1 EL', true),
       i('essig', 'Essig', '1 EL'),
       i(null, 'Salz, Pfeffer, Senf', 'nach Geschmack'),
     ],
@@ -78,12 +78,12 @@ export const RECIPES = [
     intro: 'Die österreichische Jause geht auch ohne Kühlschrank.',
     ingredients: [
       i('knaeckebrot', 'Knäckebrot oder vakuumiertes Brot', '4 Scheiben'),
-      i('streichkaese', 'Streichkäse oder Schmelzkäse', '2 Ecken', true),
-      i('dauerwurst', 'Dauerwurst, Kabanossi oder Speck', '50 g', true),
+      i('wurstkonserven', 'Leberwurst oder Hausmacher (Glas)', '50 g', true),
+      i('fischkonserven', 'Sardinen oder Makrele (Dose)', '½ Dose', true),
       i('cornedbeef', 'Corned Beef (Dose)', '50 g', true),
       i('salate', 'Essiggurken (Glas)', '2 Stück', true),
     ],
-    steps: ['Knäckebrot mit Käse oder Corned Beef belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
+    steps: ['Knäckebrot mit Wurst, Fisch oder Corned Beef belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
   },
   {
     id: 'bircher',
@@ -166,8 +166,7 @@ export const RECIPES = [
       i('wasser', 'Wasser', '500 ml'),
       i('tomatensauce', 'Tomatensauce / passierte Tomaten', '150 g'),
       i('fischkonserven', 'Thunfisch (Dose)', '½ Dose', true),
-      i('zwiebeln', 'Zwiebel', '¼ Stück', true),
-      i('hartkaese', 'Hartkäse gerieben', '1 EL', true),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1 EL', true),
     ],
     steps: [
       'Nudeln in wenig Wasser aufkochen, 2 Minuten kochen, dann Deckel drauf und ohne Flamme fertig ziehen lassen.',
@@ -212,9 +211,11 @@ export const RECIPES = [
 
 export const TIPS = [
   'Kaufe Hülsenfrüchte in Dose oder Glas – getrocknete brauchen 1–2 Stunden Kochzeit und sehr viel Brennstoff.',
-  'Eiweißquellen ohne Kochen: Thunfisch, Sardinen, Corned Beef, Bohnen/Kichererbsen aus der Dose, Nüsse, Erdnussbutter, Hartkäse, Milchpulver.',
+  'Eiweißquellen ohne Kochen: Thunfisch, Sardinen, Corned Beef, Bohnen/Kichererbsen aus der Dose, Nüsse, Erdnussbutter, Milchpulver.',
   'Thermoskanne nutzen: Einmal Wasser kochen und den ganzen Tag Tee, Instant-Suppe oder Püree damit zubereiten.',
   'Nudeln und Reis mit der „Ausschalt-Methode“ garen: kurz aufkochen, dann zugedeckt ohne Flamme quellen lassen.',
+  'Aufgussflüssigkeit von Gemüse- und Obstkonserven mitverwenden – darin stecken Vitamine, und es spart Trinkwasser.',
+  'Vitamin C ist im Vorrat knapp: Orangensaft, Sauerkraut, Rote Rüben und Paprika aus dem Glas helfen.',
   'Angebrochene Konserven ohne Kühlschrank am selben Tag aufbrauchen – lieber kleine Dosen kaufen.',
   'Den Notkocher nur im Freien oder bei guter Lüftung verwenden – Kohlenmonoxid ist unsichtbar und geruchlos.',
 ];

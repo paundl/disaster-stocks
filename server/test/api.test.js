@@ -184,7 +184,7 @@ test('Rezepte zeigen, was mit dem Vorrat kochbar ist', async () => {
   let res = (await call('GET', '/recipes')).body;
   assert.ok(res.recipes.length >= 10);
   assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, false);
-  for (const k of ['huelsenfruechte', 'zwiebeln', 'essig', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
+  for (const k of ['huelsenfruechte', 'zwiebelgranulat', 'essig', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
   res = (await call('GET', '/recipes')).body;
   assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, true);
   close();
@@ -204,4 +204,12 @@ test('Tägliche Sicherung legt eine Kopie an und behält nur N Stück', async ()
   assert.ok(fs.statSync(file).size > 0);
   assert.equal(fs.readdirSync(bdir).length, 2);
   fs.rmSync(dir, { recursive: true });
+});
+
+test('Lebensmittel im Katalog halten mindestens 6 Monate', async () => {
+  const { CATALOG } = await import('../src/catalog.js');
+  const food = ['wasser', 'getreide', 'milch', 'fleisch', 'gemuese', 'fette', 'sonstiges'];
+  for (const c of CATALOG.filter((x) => food.includes(x.category) && x.amount !== null)) {
+    assert.ok((c.shelfMonths ?? 0) >= 6, `${c.name} hält nur ${c.shelfMonths} Monate`);
+  }
 });

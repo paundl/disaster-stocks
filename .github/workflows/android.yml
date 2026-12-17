@@ -41,7 +41,11 @@ jobs:
           echo "code=$(( 100 + ${{ github.run_number }} ))" >> "$GITHUB_OUTPUT"
 
       - name: Keystore aus Secret wiederherstellen
-
+        env:
+          DS_KEYSTORE_BASE64: ${{ secrets.DS_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DS_KEYSTORE_BASE64" ]; then echo "::error::Secret DS_KEYSTORE_BASE64 fehlt – siehe docs/ANDROID.md"; exit 1; fi
+          echo "$DS_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
 
       - name: Web-App bauen und in Android übernehmen
         working-directory: web

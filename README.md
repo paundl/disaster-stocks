@@ -62,7 +62,7 @@ Voraussetzung: Node.js 22.13 oder neuer (nutzt das eingebaute `node:sqlite`, kei
 | `DS_BACKUP_KEEP` | Tägliche Sicherungen in `DATA_DIR/backups` behalten, `0` = aus | `14` |
 | `TZ` | Zeitzone für die tägliche Prüfung | `Europe/Vienna` |
 | `DS_BOOTSTRAP_USERS` | `name:passwort;name2:passwort2` – legt fehlende Benutzer beim Start an | – |
-| `PUBLIC_URL` | Link zur App in den E-Mails | – |
+| `PUBLIC_URL` | Startwert für den Link in den E-Mails (wird in der App unter Mehr → E-Mail eingestellt) | – |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Mailserver für Warnungen | – / `587` / `false` |
 
 Empfänger, Uhrzeit, Vorwarnzeit und Erinnerungsintervall stellst du in der App unter *Einstellungen* ein.

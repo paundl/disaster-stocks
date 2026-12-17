@@ -119,6 +119,19 @@ test('E-Mail-Benachrichtigung nur bei neuen Warnungen', async () => {
   close();
 });
 
+test('Adresse der App (PUBLIC_URL) wird in der App gesetzt und steht in der Mail', async () => {
+  const { db, call, close } = await setup();
+  assert.equal((await call('PUT', '/settings', { publicUrl: 'ftp://x' })).status, 400);
+  const st = (await call('PUT', '/settings', { publicUrl: 'https://disaster.local.wndl.at/', notifyEmail: 'a@example.org' })).body;
+  assert.equal(st.publicUrl, 'https://disaster.local.wndl.at');
+  const sent = [];
+  setTransport({ sendMail: async (m) => sent.push(m) });
+  await call('POST', '/articles', { catalogKey: 'zucker', batch: { quantity: 1, bestBefore: addDays(today(), 3) } });
+  await runNotifications(db, { force: true });
+  assert.match(sent[0].text, /App öffnen: https:\/\/disaster\.local\.wndl\.at/);
+  close();
+});
+
 test('Export und Import', async () => {
   const { call, close } = await setup();
   await call('POST', '/articles', { name: 'Kerzen extra', unit: 'Stk', batch: { quantity: 12 } });

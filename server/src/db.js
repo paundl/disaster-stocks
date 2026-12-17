@@ -13,6 +13,8 @@ export const DEFAULT_SETTINGS = {
   notifyHour: 8,
   renotifyDays: 7,
   locations: ['Keller', 'Dachboden', 'Speis', 'Küche'],
+  // Link zur App in den Erinnerungs-Mails, wird in der App eingestellt (PUBLIC_URL ist nur der Startwert)
+  publicUrl: process.env.PUBLIC_URL || '',
 };
 
 const MIGRATIONS = [

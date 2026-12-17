@@ -4,7 +4,7 @@ import { Field } from '../components/ui';
 
 /** Anmeldung wie bei Stakeholy: Benutzername + Passwort, das Token wird pro Gerät gespeichert. */
 export function Login({ onLoggedIn, reason }: { onLoggedIn: () => void; reason?: string }) {
-  const [url, setUrl] = useState(getServerUrl() || 'http://192.168.178.53:8080');
+  const [url, setUrl] = useState(getServerUrl() || 'https://disaster.local.wndl.at');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -37,7 +37,7 @@ export function Login({ onLoggedIn, reason }: { onLoggedIn: () => void; reason?:
         <p className="muted">{reason ?? 'Bitte melde dich an.'}</p>
         <form className="form" onSubmit={submit}>
           {isNative && (
-            <Field label="Server-Adresse" hint="Adresse deines Unraid-Servers, z. B. http://192.168.178.53:8080">
+            <Field label="Server-Adresse" hint="Adresse deines Unraid-Servers, z. B. https://disaster.local.wndl.at oder http://192.168.178.53:8080">
               <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoCapitalize="off" autoCorrect="off" required />
             </Field>
           )}

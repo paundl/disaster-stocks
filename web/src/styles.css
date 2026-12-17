@@ -1085,3 +1085,16 @@ input[type='checkbox'] {
   display: grid;
   gap: 6px;
 }
+
+.row-input {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.row-input input {
+  flex: 1;
+  min-width: 0;
+}
+.row-input .btn {
+  white-space: nowrap;
+}

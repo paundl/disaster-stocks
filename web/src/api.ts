@@ -48,6 +48,7 @@ export interface Settings {
   notifyHour: number;
   renotifyDays: number;
   locations: string[];
+  publicUrl: string;
 }
 
 export interface Batch {

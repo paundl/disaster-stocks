@@ -18,7 +18,6 @@
   <Config Name="Backups behalten" Target="DS_BACKUP_KEEP" Default="14" Mode="" Description="Tägliche Sicherungen in /data/backups, 0 = aus" Type="Variable" Display="advanced" Required="false" Mask="false">14</Config>
   <Config Name="Zeitzone" Target="TZ" Default="Europe/Vienna" Mode="" Description="Bestimmt, was 'heute' ist und wann die tägliche Prüfung läuft" Type="Variable" Display="advanced" Required="true" Mask="false">Europe/Vienna</Config>
   <Config Name="Benutzer beim ersten Start" Target="DS_BOOTSTRAP_USERS" Default="" Mode="" Description="name:passwort;name2:passwort2 - legt fehlende Benutzer an" Type="Variable" Display="always" Required="false" Mask="true"></Config>
-  <Config Name="Öffentliche URL" Target="PUBLIC_URL" Default="" Mode="" Description="Link zur App in den E-Mails, z. B. http://192.168.1.10:8080" Type="Variable" Display="always" Required="false" Mask="false"></Config>
   <Config Name="SMTP Server" Target="SMTP_HOST" Default="smtp.mailbox.org" Mode="" Description="Mailserver für Warnungen (mailbox.org)" Type="Variable" Display="always" Required="false" Mask="false">smtp.mailbox.org</Config>
   <Config Name="SMTP Port" Target="SMTP_PORT" Default="465" Mode="" Description="465 (SSL) oder 587 (STARTTLS)" Type="Variable" Display="always" Required="false" Mask="false">465</Config>
   <Config Name="SMTP SSL" Target="SMTP_SECURE" Default="true" Mode="" Description="true bei Port 465" Type="Variable" Display="always" Required="false" Mask="false">true</Config>

@@ -30,8 +30,8 @@ test('Empfehlung skaliert mit Personen und Tagen', async () => {
   const { call, close } = await setup();
   await call('PUT', '/settings', { adults: 2, children: 0, days: 14 });
   let o = (await call('GET', '/overview')).body;
-  const mehl = o.categories.flatMap((c) => c.items).find((i) => i.key === 'mehl');
-  assert.equal(mehl.required, 2);
+  const hafer = o.categories.flatMap((c) => c.items).find((i) => i.key === 'haferflocken');
+  assert.equal(hafer.required, 2);
   const wasser = o.categories.flatMap((c) => c.items).find((i) => i.key === 'wasser');
   assert.equal(wasser.required, 70);
   await call('PUT', '/settings', { days: 7 });
@@ -43,10 +43,10 @@ test('Empfehlung skaliert mit Personen und Tagen', async () => {
 test('Bestand, MHD-Warnungen, FIFO-Verbrauch und Rotation', async () => {
   const { call, close } = await setup();
   const a = (await call('POST', '/articles', {
-    catalogKey: 'mehl', rotationAmount: 5, rotationIntervalDays: 365, lastRotationAt: addDays(today(), -400),
+    catalogKey: 'reis', rotationAmount: 5, rotationIntervalDays: 365, lastRotationAt: addDays(today(), -400),
     batch: { quantity: 10, bestBefore: addDays(today(), 200), location: 'Keller' },
   })).body;
-  assert.equal(a.name, 'Mehl / Grieß');
+  assert.equal(a.name, 'Reis und Nudeln');
   await call('POST', `/articles/${a.id}/batches`, { quantity: 5, bestBefore: addDays(today(), 10) });
   let w = (await call('GET', '/warnings')).body;
   assert.ok(w.some((x) => x.type === 'expiring'));
@@ -74,7 +74,7 @@ test('Abgelaufene Ware zählt nicht und Einkaufsliste zeigt Fehlendes', async ()
   assert.equal(w[0].type, 'expired');
   const list = (await call('GET', '/shopping-list')).body;
   const reis = list.flatMap((c) => c.items).find((i) => i.key === 'reis');
-  assert.equal(reis.missing, 1);
+  assert.equal(reis.missing, 3);
   close();
 });
 
@@ -197,7 +197,7 @@ test('Rezepte zeigen, was mit dem Vorrat kochbar ist', async () => {
   let res = (await call('GET', '/recipes')).body;
   assert.ok(res.recipes.length >= 10);
   assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, false);
-  for (const k of ['huelsenfruechte', 'zwiebeln', 'essig', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
+  for (const k of ['huelsenfruechte', 'salz', 'speiseoel']) await call('POST', '/articles', { catalogKey: k, batch: { quantity: 1 } });
   res = (await call('GET', '/recipes')).body;
   assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, true);
   close();
@@ -217,4 +217,37 @@ test('Tägliche Sicherung legt eine Kopie an und behält nur N Stück', async ()
   assert.ok(fs.statSync(file).size > 0);
   assert.equal(fs.readdirSync(bdir).length, 2);
   fs.rmSync(dir, { recursive: true });
+});
+
+test('Lebensmittel im Katalog halten mindestens 6 Monate', async () => {
+  const { CATALOG } = await import('../src/catalog.js');
+  const food = ['wasser', 'getreide', 'milch', 'fleisch', 'gemuese', 'fette', 'sonstiges'];
+  for (const c of CATALOG.filter((x) => food.includes(x.category) && x.amount !== null)) {
+    assert.ok((c.shelfMonths ?? 0) >= 6, `${c.name} hält nur ${c.shelfMonths} Monate`);
+  }
+});
+
+test('Sammeleinträge rechnen verwandte Artikel an', async () => {
+  const { db, call, close } = await setup();
+  await call('PUT', '/settings', { adults: 2, children: 0, days: 14 });
+  // ältere Artikel (z. B. Nudeln aus der früheren ausführlichen Liste) zählen auf „Reis und Nudeln“
+  db.prepare("INSERT INTO articles (catalog_key, name, category, unit) VALUES ('teigwaren', 'Teigwaren', 'getreide', 'kg')").run();
+  const nid = db.prepare("SELECT id FROM articles WHERE catalog_key = 'teigwaren'").get().id;
+  db.prepare('INSERT INTO batches (article_id, quantity) VALUES (?, 1)').run(nid);
+  const reis = (await call('POST', '/articles', { catalogKey: 'reis', batch: { quantity: 0.5 } })).body;
+  assert.equal(reis.name, 'Reis und Nudeln');
+  assert.equal(reis.target, 3);
+  const o = (await call('GET', '/overview')).body;
+  const item = o.categories.flatMap((c) => c.items).find((i) => i.key === 'reis');
+  assert.equal(item.required, 3);
+  assert.equal(item.have, 1.5);
+  assert.equal((await call('POST', '/articles', { catalogKey: 'teigwaren', batch: { quantity: 1 } })).status, 400);
+  close();
+});
+
+test('Rezeptzutaten stehen in der Liste oder werden über einen Sammeleintrag angerechnet', async () => {
+  const { CATALOG } = await import('../src/catalog.js');
+  const { RECIPES } = await import('../src/recipes.js');
+  const known = new Set(CATALOG.flatMap((c) => [c.key, ...c.covers]));
+  for (const r of RECIPES) for (const x of r.ingredients) if (x.key) assert.ok(known.has(x.key), `${r.id}: ${x.key}`);
 });

@@ -1,3 +1,5 @@
+import { CATALOG_BY_KEY } from './catalog.js';
+
 // Gerichte aus dem Krisenvorrat – möglichst ohne oder mit wenig Hitze (kein Strom!).
 // heat: 'kalt' = gar keine Hitze, 'heisswasser' = nur Wasser erhitzen (Kocher, Thermoskanne),
 //       'kocher' = kurz auf dem Notkocher kochen (ca. 10–20 Minuten)
@@ -14,7 +16,7 @@ const i = (key, label, amount, optional = false) => ({ key, label, amount, optio
 export const RECIPES = [
   {
     id: 'bohnensalat',
-    name: 'Bohnensalat mit Zwiebeln',
+    name: 'Bohnensalat mit Röstzwiebeln',
     heat: 'kalt',
     minutes: 10,
     protein: 'hoch',
@@ -22,14 +24,14 @@ export const RECIPES = [
     intro: 'Der Krisen-Klassiker: Bohnen aus der Dose sind schon gekocht – nur noch anmachen.',
     ingredients: [
       i('huelsenfruechte', 'Bohnen aus der Dose (Kidney, weiße oder Käferbohnen), abgetropft', '1 Dose (ca. 250 g)'),
-      i('zwiebeln', 'Zwiebel, fein geschnitten', '½ Stück'),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1–2 EL'),
       i('essig', 'Essig', '1–2 EL'),
       i('speiseoel', 'Öl (Kürbiskernöl, wenn vorhanden!)', '1–2 EL'),
       i(null, 'Salz, Pfeffer', 'nach Geschmack'),
     ],
     steps: [
       'Bohnen abgießen und kurz mit etwas Wasser abspülen (das Wasser kann zum Händewaschen weiterverwendet werden).',
-      'Zwiebel fein schneiden und mit Essig, Öl, Salz und Pfeffer verrühren.',
+      'Zwiebelgranulat mit Essig, Öl, Salz und Pfeffer verrühren (Röstzwiebeln erst zum Schluss darüberstreuen, damit sie knusprig bleiben).',
       'Mit den Bohnen mischen und 5 Minuten ziehen lassen. Dazu passen Knäckebrot oder Zwieback.',
     ],
   },
@@ -45,11 +47,29 @@ export const RECIPES = [
       i('fischkonserven', 'Thunfisch in Öl', '1 Dose'),
       i('huelsenfruechte', 'Weiße Bohnen oder Kichererbsen (Dose)', '½ Dose'),
       i('gemuesekonserven', 'Mais oder Erbsen (Dose)', '3 EL', true),
-      i('zwiebeln', 'Zwiebel', '¼ Stück', true),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1 EL', true),
       i('essig', 'Essig', '1 EL'),
       i(null, 'Salz, Pfeffer, Senf', 'nach Geschmack'),
     ],
     steps: ['Alles abtropfen lassen – das Öl vom Thunfisch gleich als Dressing verwenden.', 'Mit Essig, Senf, Salz und Pfeffer abschmecken und vermischen.'],
+  },
+  {
+    id: 'linsensalat',
+    name: 'Linsensalat mit Essiggurken',
+    heat: 'kalt',
+    minutes: 10,
+    protein: 'hoch',
+    tags: ['Eiweiß', 'vegetarisch'],
+    intro: 'Linsen aus der Dose sind schon gar – würzig angemacht ein sättigender Salat.',
+    ingredients: [
+      i('linsen', 'Linsen aus der Dose oder dem Glas, abgetropft', '1 Dose (ca. 250 g)'),
+      i('salate', 'Essiggurken oder Rote Rüben (Glas)', '3–4 Stück', true),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1 EL', true),
+      i('essig', 'Essig oder Gurkenwasser', '1–2 EL'),
+      i('speiseoel', 'Öl', '1 EL'),
+      i(null, 'Salz, Pfeffer, Senf', 'nach Geschmack'),
+    ],
+    steps: ['Linsen abtropfen lassen, Gurken klein schneiden.', 'Mit Essig, Öl, Senf, Salz und Pfeffer anmachen und 5 Minuten ziehen lassen.'],
   },
   {
     id: 'kichererbsen-salat',
@@ -78,12 +98,10 @@ export const RECIPES = [
     intro: 'Die österreichische Jause geht auch ohne Kühlschrank.',
     ingredients: [
       i('knaeckebrot', 'Knäckebrot oder vakuumiertes Brot', '4 Scheiben'),
-      i('streichkaese', 'Streichkäse oder Schmelzkäse', '2 Ecken', true),
-      i('dauerwurst', 'Dauerwurst, Kabanossi oder Speck', '50 g', true),
-      i('cornedbeef', 'Corned Beef (Dose)', '50 g', true),
+      i('fischkonserven', 'Sardinen oder Makrele (Dose)', '½ Dose', true),
       i('salate', 'Essiggurken (Glas)', '2 Stück', true),
     ],
-    steps: ['Knäckebrot mit Käse oder Corned Beef belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
+    steps: ['Knäckebrot mit Fisch oder Bohnenaufstrich (Bohnen mit der Gabel zerdrückt, mit Öl und Salz) belegen.', 'Mit Essiggurken servieren. Angebrochene Dosen am selben Tag aufbrauchen.'],
   },
   {
     id: 'bircher',
@@ -122,23 +140,6 @@ export const RECIPES = [
     steps: ['Wasser mit Suppenwürfel aufkochen und über den Couscous gießen.', '10 Minuten zugedeckt quellen lassen, mit einer Gabel auflockern.', 'Gemüse, Kichererbsen und Öl untermischen.'],
   },
   {
-    id: 'pueree-cornedbeef',
-    name: 'Kartoffelpüree mit Corned Beef',
-    heat: 'heisswasser',
-    minutes: 10,
-    protein: 'hoch',
-    tags: ['warm', 'sättigend'],
-    intro: 'Warmes Essen mit minimalem Brennstoff.',
-    ingredients: [
-      i('kartoffelpueree', 'Kartoffelpüree-Pulver', '½ Packung'),
-      i('wasser', 'Wasser, heiß', '250 ml'),
-      i('milchpulver', 'Milchpulver', '2 EL', true),
-      i('cornedbeef', 'Corned Beef oder Fleisch aus der Dose', '100 g'),
-      i('gemuesekonserven', 'Erbsen oder Karotten (Dose)', '3 EL', true),
-    ],
-    steps: ['Wasser erhitzen (nicht kochen), Püree-Pulver und Milchpulver einrühren.', 'Corned Beef in Würfel schneiden und unterheben – die Wärme reicht zum Anwärmen.'],
-  },
-  {
     id: 'suppe',
     name: 'Suppe oder Eintopf aus der Dose',
     heat: 'heisswasser',
@@ -166,8 +167,7 @@ export const RECIPES = [
       i('wasser', 'Wasser', '500 ml'),
       i('tomatensauce', 'Tomatensauce / passierte Tomaten', '150 g'),
       i('fischkonserven', 'Thunfisch (Dose)', '½ Dose', true),
-      i('zwiebeln', 'Zwiebel', '¼ Stück', true),
-      i('hartkaese', 'Hartkäse gerieben', '1 EL', true),
+      i('zwiebelgranulat', 'Röstzwiebeln oder Zwiebelgranulat', '1 EL', true),
     ],
     steps: [
       'Nudeln in wenig Wasser aufkochen, 2 Minuten kochen, dann Deckel drauf und ohne Flamme fertig ziehen lassen.',
@@ -193,6 +193,23 @@ export const RECIPES = [
     steps: ['Reis im Wasser aufkochen, Hitze klein, 5 Minuten köcheln, dann zugedeckt 10 Minuten quellen lassen.', 'Bohnen, Tomatensauce und Mais unterrühren und kurz erwärmen.'],
   },
   {
+    id: 'linsensuppe',
+    name: 'Rote-Linsen-Suppe mit Tomaten',
+    heat: 'kocher',
+    minutes: 15,
+    protein: 'hoch',
+    tags: ['warm', 'vegetarisch', 'sättigend'],
+    intro: 'Rote Linsen zerfallen in 10–15 Minuten – kaum Brennstoff, viel Eiweiß.',
+    ingredients: [
+      i('linsen', 'Rote Linsen getrocknet (oder 1 Dose Linsen)', '80 g'),
+      i('wasser', 'Wasser', '500 ml'),
+      i('tomatensauce', 'Passierte Tomaten', '150 g', true),
+      i('zwiebelgranulat', 'Zwiebel- und Knoblauchgranulat', '1 TL', true),
+      i(null, 'Suppenwürfel, Paprikapulver, Kreuzkümmel', 'nach Geschmack'),
+    ],
+    steps: ['Linsen kurz abspülen und mit Wasser und Suppenwürfel aufkochen.', '10–15 Minuten köcheln, bis sie zerfallen, Tomaten und Gewürze einrühren.', 'Linsen aus der Dose nur mit Tomaten und Wasser erwärmen.'],
+  },
+  {
     id: 'obst-zwieback',
     name: 'Obstsalat mit Zwieback',
     heat: 'kalt',
@@ -212,16 +229,24 @@ export const RECIPES = [
 
 export const TIPS = [
   'Kaufe Hülsenfrüchte in Dose oder Glas – getrocknete brauchen 1–2 Stunden Kochzeit und sehr viel Brennstoff.',
-  'Eiweißquellen ohne Kochen: Thunfisch, Sardinen, Corned Beef, Bohnen/Kichererbsen aus der Dose, Nüsse, Erdnussbutter, Hartkäse, Milchpulver.',
+  'Eiweißquellen ohne Kochen: Linsen, Bohnen und Kichererbsen aus der Dose, Thunfisch, Sardinen, Nüsse, Erdnussbutter, Milchpulver.',
   'Thermoskanne nutzen: Einmal Wasser kochen und den ganzen Tag Tee, Instant-Suppe oder Püree damit zubereiten.',
   'Nudeln und Reis mit der „Ausschalt-Methode“ garen: kurz aufkochen, dann zugedeckt ohne Flamme quellen lassen.',
+  'Aufgussflüssigkeit von Gemüse- und Obstkonserven mitverwenden – darin stecken Vitamine, und es spart Trinkwasser.',
+  'Vitamin C ist im Vorrat knapp: Orangensaft, Sauerkraut, Rote Rüben und Paprika aus dem Glas helfen.',
   'Angebrochene Konserven ohne Kühlschrank am selben Tag aufbrauchen – lieber kleine Dosen kaufen.',
   'Den Notkocher nur im Freien oder bei guter Lüftung verwenden – Kohlenmonoxid ist unsichtbar und geruchlos.',
 ];
 
 export function recipesWithAvailability(articles) {
   const have = new Map();
-  for (const a of articles) if (a.catalogKey) have.set(a.catalogKey, (have.get(a.catalogKey) ?? 0) + a.usable);
+  const add = (key, n) => have.set(key, (have.get(key) ?? 0) + n);
+  // Sammeleinträge (z. B. „Reis und Nudeln“) zählen auch für die angerechneten Zutaten
+  for (const a of articles) {
+    if (!a.catalogKey) continue;
+    add(a.catalogKey, a.usable);
+    for (const key of CATALOG_BY_KEY[a.catalogKey]?.covers ?? []) add(key, a.usable);
+  }
   const recipes = RECIPES.map((r) => {
     const ingredients = r.ingredients.map((x) => ({ ...x, available: x.key ? (have.get(x.key) ?? 0) > 0 : null }));
     const missing = ingredients.filter((x) => x.key && !x.optional && !x.available).map((x) => x.label);

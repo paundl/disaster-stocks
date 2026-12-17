@@ -1,4 +1,4 @@
-import { CATALOG, CATALOG_BY_KEY, CATEGORIES, requiredAmount, effectivePersons, headcount } from './catalog.js';
+import { CATALOG, CATALOG_BY_KEY, CATEGORIES, catalogFor, requiredAmount, effectivePersons, headcount } from './catalog.js';
 import { getSettings, tx } from './db.js';
 import { openTasks } from './tasks.js';
 
@@ -38,8 +38,11 @@ function mapArticle(row, batches, settings) {
     .sort((a, b) => (a.best_before ?? '9999').localeCompare(b.best_before ?? '9999'));
   const total = round(sorted.reduce((s, b) => s + b.quantity, 0));
   const usable = round(sorted.filter((b) => !b.best_before || b.best_before >= now).reduce((s, b) => s + b.quantity, 0));
-  const catalog = row.catalog_key ? CATALOG_BY_KEY[row.catalog_key] : null;
-  const recommended = catalog ? requiredAmount(catalog, settings) : null;
+  // Sollmenge nur für Artikel, die selbst in der Liste stehen; ältere Artikel, die über covers
+  // angerechnet werden, behalten den Hinweis des Sammeleintrags
+  const listed = row.catalog_key ? CATALOG_BY_KEY[row.catalog_key] : null;
+  const catalog = row.catalog_key ? catalogFor(row.catalog_key) : null;
+  const recommended = listed ? requiredAmount(listed, settings) : null;
   const target = row.target_override ?? recommended;
   const nextExpiry = sorted.find((b) => b.best_before)?.best_before ?? null;
   let rotationDue = null;
@@ -289,9 +292,10 @@ export function overview(db) {
   }
 
   const items = CATALOG.map((c) => {
+    const keys = [c.key, ...c.covers];
     const required = requiredAmount(c, settings);
-    const have = round(byCatalog.get(c.key) ?? 0);
-    const tracked = articles.some((a) => a.catalogKey === c.key);
+    const have = round(keys.reduce((s, key) => s + (byCatalog.get(key) ?? 0), 0));
+    const tracked = articles.some((a) => keys.includes(a.catalogKey));
     return {
       key: c.key,
       name: c.name,

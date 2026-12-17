@@ -8,10 +8,11 @@ import { Warnings } from './pages/Warnings';
 import { Settings } from './pages/Settings';
 import { Login } from './pages/Setup';
 import { Recipes } from './pages/Recipes';
+import { Info } from './pages/Info';
 import { ArticleSheet } from './components/ArticleSheet';
 import { AddStockSheet } from './components/AddStockSheet';
 
-export type Tab = 'dashboard' | 'inventory' | 'plan' | 'recipes' | 'warnings' | 'settings';
+export type Tab = 'dashboard' | 'inventory' | 'plan' | 'recipes' | 'warnings' | 'info' | 'settings';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'dashboard', label: 'Übersicht', icon: '🛡️' },
@@ -19,6 +20,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'plan', label: 'Empfehlung', icon: '📋' },
   { id: 'recipes', label: 'Rezepte', icon: '🍳' },
   { id: 'warnings', label: 'Aufgaben', icon: '✅' },
+  { id: 'info', label: 'Notfall', icon: '🚨' },
   { id: 'settings', label: 'Mehr', icon: '⚙️' },
 ];
 
@@ -78,8 +80,8 @@ function Shell() {
       </aside>
 
       <main className="main">
-        {loading && <div className="loading">Lade Vorrat …</div>}
-        {error && error.status !== 401 && (
+        {loading && tab !== 'info' && <div className="loading">Lade Vorrat …</div>}
+        {error && error.status !== 401 && tab !== 'info' && (
           <div className="card error-card">
             <strong>Keine Verbindung zum Server</strong>
             <p>{error.message}</p>
@@ -99,6 +101,8 @@ function Shell() {
             </div>
           </div>
         )}
+        {/* Notfall-Infos auch ohne Server-Verbindung */}
+        {tab === 'info' && <Info />}
         {overview && (
           <>
             {tab === 'dashboard' && <Dashboard go={go} openArticle={setArticleId} />}

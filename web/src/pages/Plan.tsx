@@ -49,7 +49,7 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
         </button>
       </div>
       <p className="muted">
-        Grundvorrat nach dem <strong>Österreichischen Zivilschutzverband</strong>, berechnet für{' '}
+        Das Wesentliche für den Krisenvorrat: ungekühlt mindestens 6 Monate haltbar, wenig Fleisch, möglichst kalt essbar. Berechnet für{' '}
         <strong>
           {o.persons.adults} Erwachsene{o.persons.children ? ` + ${o.persons.children} ${o.persons.children === 1 ? 'Kind' : 'Kinder'}` : ''}
         </strong>{' '}
@@ -134,7 +134,7 @@ export function Plan({ addStock, openArticle }: { addStock: (key: string) => voi
           ))}
         </ul>
         <p className="muted small">
-          Mengen pro Person für 14 Tage laut ZSV-Broschüre „Bevorratung“; Wasser nach oesterreich.gv.at mit 2,5 l pro Person und Tag. Die
+          Mengen pro Person für 14 Tage, rund 2.400 kcal pro Tag; Wasser nach oesterreich.gv.at mit 2,5 l pro Person und Tag. Die
           Empfehlung ersetzt keine individuelle Beratung (z. B. bei Babys, Diabetes oder Haustieren).
         </p>
       </section>

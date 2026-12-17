@@ -14,6 +14,7 @@ export interface CatalogEntry {
   note: string;
   source: string;
   essential: boolean;
+  covers: string[];
 }
 
 export interface Category {

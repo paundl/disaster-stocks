@@ -1021,7 +1021,69 @@ input[type='checkbox'] {
   margin: 6px 0;
 }
 .tabbar {
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
+}
+.tabbar .tab-label {
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+/* Notfall-Infos */
+.info-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.info-item {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--line);
+}
+.info-item p {
+  margin: 4px 0 0;
+}
+.info-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.siren-wave {
+  color: var(--muted);
+  letter-spacing: -1px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.siren-warn {
+  border-left-color: var(--warn);
+}
+.siren-danger {
+  border-left-color: var(--danger);
+}
+.siren-ok {
+  border-left-color: var(--ok);
+}
+.info-item.phone {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+  border-left-color: var(--danger);
+}
+.phone-nr {
+  min-width: 7.5em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--danger);
+}
+.info-bullets {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
 }
 
 .row-input {

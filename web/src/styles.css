@@ -1023,3 +1023,16 @@ input[type='checkbox'] {
 .tabbar {
   grid-template-columns: repeat(6, 1fr);
 }
+
+.row-input {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.row-input input {
+  flex: 1;
+  min-width: 0;
+}
+.row-input .btn {
+  white-space: nowrap;
+}

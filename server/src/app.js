@@ -117,6 +117,11 @@ function sanitizeSettings(body = {}) {
   if ('notifyEnabled' in body) out.notifyEnabled = Boolean(body.notifyEnabled);
   if ('notifyHour' in body) out.notifyHour = intIn(body.notifyHour, 0, 23);
   if ('renotifyDays' in body) out.renotifyDays = intIn(body.renotifyDays, 1, 90);
+  if ('publicUrl' in body) {
+    const url = String(body.publicUrl).trim().replace(/\/+$/, '').slice(0, 300);
+    if (url && !/^https?:\/\/[^\s/]+/i.test(url)) throw Object.assign(new Error('Die Adresse muss mit http:// oder https:// beginnen.'), { status: 400 });
+    out.publicUrl = url;
+  }
   if ('locations' in body && Array.isArray(body.locations))
     out.locations = body.locations.map((l) => String(l).trim()).filter(Boolean).slice(0, 30);
   return out;

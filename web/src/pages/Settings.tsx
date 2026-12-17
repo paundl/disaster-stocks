@@ -169,6 +169,24 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
               </select>
             </Field>
           </div>
+          <Field
+            label="Adresse der App"
+            hint="Dieser Link steht in den Erinnerungs-Mails unter „App öffnen“, z. B. https://disaster.local.wndl.at."
+          >
+            <div className="row-input">
+              <input
+                type="url"
+                value={s.publicUrl ?? ''}
+                onChange={(e) => set('publicUrl', e.target.value)}
+                placeholder="https://disaster.local.wndl.at"
+              />
+              {!isNative && /^https?:/.test(window.location.origin) && s.publicUrl !== window.location.origin && (
+                <button type="button" className="btn small" onClick={() => set('publicUrl', window.location.origin)}>
+                  Diese Adresse
+                </button>
+              )}
+            </div>
+          </Field>
           <Field label="Erneut erinnern nach … Tagen" hint="Neue Warnungen werden sofort gemeldet, bestehende nach dieser Frist erneut.">
             <NumberInput value={String(s.renotifyDays)} step="1" onChange={(v) => set('renotifyDays', Number(v))} />
           </Field>

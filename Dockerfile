@@ -7,12 +7,14 @@ COPY web/ ./
 RUN npm run build
 
 # ---- Server ----
+# Eigene SQLite-Datei /data/disaster-stocks.db: Migrationen beim Start, tägliche Sicherung nach /data/backups.
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production \
     PORT=8080 \
     DATA_DIR=/data \
     PUBLIC_DIR=/app/public \
-    TZ=Europe/Vienna
+    TZ=Europe/Vienna \
+    DS_BACKUP_KEEP=14
 RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./

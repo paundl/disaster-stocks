@@ -167,3 +167,19 @@ test('Rezepte zeigen, was mit dem Vorrat kochbar ist', async () => {
   assert.equal(res.recipes.find((x) => x.id === 'bohnensalat').cookable, true);
   close();
 });
+
+test('Tägliche Sicherung legt eine Kopie an und behält nur N Stück', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { backup } = await import('../src/backup.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-backup-'));
+  const db = openDb(path.join(dir, 'disaster-stocks.db'));
+  const bdir = path.join(dir, 'backups');
+  fs.mkdirSync(bdir);
+  for (const d of ['2020-01-01', '2020-01-02', '2020-01-03']) fs.writeFileSync(path.join(bdir, `disaster-stocks-${d}.db`), '');
+  const file = backup(db, bdir, 2);
+  assert.ok(fs.statSync(file).size > 0);
+  assert.equal(fs.readdirSync(bdir).length, 2);
+  fs.rmSync(dir, { recursive: true });
+});

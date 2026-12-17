@@ -27,15 +27,11 @@ Disaster Stocks zeigt dir, was dein Haushalt für einen Blackout oder eine ander
 
 ## Schnellstart
 
-### unraid
+### Unraid
 
-Siehe **[docs/UNRAID.md](docs/UNRAID.md)** – kurz: Template `unraid/disaster-stocks.xml` nach `/boot/config/plugins/dockerMan/templates-user/` kopieren, unter *Docker → Add Container* auswählen, SMTP-Daten eintragen, fertig. Die App läuft dann auf `http://<unraid-ip>:8080`.
-
-### Docker / Compose
-
-```bash
-docker compose up -d   # siehe docker-compose.yml
-```
+Wie die anderen Apps: eigener Ordner `/mnt/user/wndl_applications/disaster-stocks`, eigene IP im Netz `br0`,
+tägliche Sicherung nach `backups/`. Stack `compose/disaster-stocks.yml` im Docker Compose Manager anlegen,
+*Compose Up* – Details in **[docs/UNRAID.md](docs/UNRAID.md)**.
 
 ### Android
 
@@ -62,6 +58,7 @@ Voraussetzung: Node.js 22.13 oder neuer (nutzt das eingebaute `node:sqlite`, kei
 |---|---|---|
 | `PORT` | HTTP-Port | `8080` |
 | `DATA_DIR` | Ordner für die SQLite-Datenbank | `/data` (Docker) |
+| `DS_BACKUP_KEEP` | Tägliche Sicherungen in `DATA_DIR/backups` behalten, `0` = aus | `14` |
 | `TZ` | Zeitzone für die tägliche Prüfung | `Europe/Vienna` |
 | `APP_TOKEN` | Optionaler Zugangs-Token für Web und App | – |
 | `PUBLIC_URL` | Link zur App in den E-Mails | – |

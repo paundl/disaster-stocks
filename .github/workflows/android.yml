@@ -71,8 +71,11 @@ jobs:
           name: android-${{ steps.version.outputs.name }}
           path: out/*
 
+      # Bei einem Tag v* oder beim manuellen Start: Release v<Version> anlegen (Tag wird bei Bedarf erzeugt) und Dateien anhängen
       - name: An GitHub-Release anhängen
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          name: Disaster Stocks ${{ steps.version.outputs.name }}
           files: out/*

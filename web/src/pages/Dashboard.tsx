@@ -1,6 +1,6 @@
 import { fmtNum } from '../api';
 import { useStore } from '../store';
-import { Bar, Ring } from '../components/ui';
+import { Bar, Icon, Ring, type IconName } from '../components/ui';
 import { WarningList } from './Warnings';
 import type { Tab } from '../App';
 
@@ -10,6 +10,12 @@ export function Dashboard({ go, openArticle }: { go: (t: Tab) => void; openArtic
   const target = o.targetDays;
   const pct = Math.round(o.readiness * 100);
   const daysTone = (d: number) => (d >= target ? 'ok' : d >= target / 2 ? 'warning' : 'danger');
+  const taskTone = o.warnings.some((w) => w.severity === 'danger') ? 'danger' : o.warnings.length ? 'warning' : 'ok';
+  const stats: { icon: IconName; tone: string; value: string; label: string; to?: Tab }[] = [
+    { icon: 'water_drop', tone: daysTone(o.waterDays), value: `${fmtNum(o.waterDays)} Tage`, label: `Wasser · ${fmtNum(o.waterLiters)} l` },
+    { icon: 'grocery', tone: daysTone(o.foodDays), value: `${fmtNum(o.foodDays)} Tage`, label: `Nahrung · ${fmtNum(Math.round(o.kcal / 1000))} Tsd. kcal` },
+    { icon: 'task_alt', tone: taskTone, value: String(o.warnings.length), label: 'offene Aufgaben', to: 'warnings' },
+  ];
 
   return (
     <div className="page">
@@ -29,35 +35,29 @@ export function Dashboard({ go, openArticle }: { go: (t: Tab) => void; openArtic
       </section>
 
       <section className="stat-grid">
-        <div className={`stat card tone-border-${daysTone(o.waterDays)}`}>
-          <span className="stat-icon">💧</span>
-          <div>
-            <div className="stat-value">{fmtNum(o.waterDays)} Tage</div>
-            <div className="muted small">Wasser · {fmtNum(o.waterLiters)} l</div>
+        {stats.map((st) => (
+          <div
+            key={st.icon}
+            className={`stat card tone-${st.tone} ${st.to ? 'clickable' : ''}`}
+            onClick={st.to ? () => go(st.to!) : undefined}
+          >
+            <span className="stat-icon">
+              <Icon name={st.icon} filled />
+            </span>
+            <div>
+              <div className="stat-value">{st.value}</div>
+              <div className="muted small">{st.label}</div>
+            </div>
           </div>
-        </div>
-        <div className={`stat card tone-border-${daysTone(o.foodDays)}`}>
-          <span className="stat-icon">🍲</span>
-          <div>
-            <div className="stat-value">{fmtNum(o.foodDays)} Tage</div>
-            <div className="muted small">Nahrung · {fmtNum(Math.round(o.kcal / 1000))} Tsd. kcal</div>
-          </div>
-        </div>
-        <div className={`stat card tone-border-${o.warnings.some((w) => w.severity === 'danger') ? 'danger' : o.warnings.length ? 'warning' : 'ok'}`}>
-          <span className="stat-icon">✅</span>
-          <div>
-            <div className="stat-value">{o.warnings.length}</div>
-            <div className="muted small">offene Aufgaben</div>
-          </div>
-        </div>
+        ))}
       </section>
 
       {o.warnings.length > 0 && (
         <section className="card">
           <div className="card-head">
             <h2>Jetzt erledigen</h2>
-            <button className="link" onClick={() => go('warnings')}>
-              Alle anzeigen →
+            <button className="btn ghost" onClick={() => go('warnings')}>
+              Alle anzeigen <Icon name="arrow_forward" size={18} />
             </button>
           </div>
           <WarningList warnings={o.warnings.slice(0, 4)} openArticle={openArticle} />
@@ -67,8 +67,8 @@ export function Dashboard({ go, openArticle }: { go: (t: Tab) => void; openArtic
       <section className="card">
         <div className="card-head">
           <h2>Vorrat nach Kategorie</h2>
-          <button className="link" onClick={() => go('plan')}>
-            Empfehlung →
+          <button className="btn ghost" onClick={() => go('plan')}>
+            Empfehlung <Icon name="arrow_forward" size={18} />
           </button>
         </div>
         <ul className="cat-list">
@@ -89,7 +89,7 @@ export function Dashboard({ go, openArticle }: { go: (t: Tab) => void; openArtic
 
       {o.articleCount === 0 && (
         <section className="card callout">
-          <h2>Los geht's 🚀</h2>
+          <h2>Los geht's</h2>
           <p>
             Öffne die <button className="link" onClick={() => go('plan')}>Empfehlung</button> und trage ein, was du schon im Keller oder am
             Dachboden hast. Die App rechnet aus, was noch fehlt, und erinnert dich rechtzeitig per E-Mail, bevor etwas abläuft.

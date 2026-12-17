@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { api, addMonthsIso, expiryLabel, expiryTone, fmtDate, fmtNum, todayIso, type Article } from '../api';
 import { useStore } from '../store';
 import { AddStockSheet } from './AddStockSheet';
-import { Badge, Bar, Field, NumberInput, Sheet } from './ui';
+import { Badge, Bar, Field, Icon, NumberInput, Sheet } from './ui';
 
 type Mode = 'view' | 'add' | 'consume' | 'rotate' | 'edit';
 
@@ -53,13 +53,13 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
 
       <div className="action-row">
         <button className="btn primary" onClick={() => setMode('add')}>
-          ＋ Einlagern
+          <Icon name="add" size={20} /> Einlagern
         </button>
         <button className="btn" onClick={() => setMode('consume')} disabled={!a.total}>
-          − Entnehmen
+          <Icon name="remove" size={20} /> Entnehmen
         </button>
         <button className="btn" onClick={() => setMode('rotate')}>
-          ⟳ Rotieren
+          <Icon name="autorenew" size={20} /> Rotieren
         </button>
       </div>
 
@@ -73,7 +73,11 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
                 {fmtNum(b.quantity)} {a.unit}
               </strong>
               <div className="muted small">
-                {b.location && <>📍 {b.location} · </>}eingelagert {fmtDate(b.addedAt)}
+                {b.location && (
+                  <>
+                    <Icon name="location_on" size={14} /> {b.location} ·{' '}
+                  </>
+                )}eingelagert {fmtDate(b.addedAt)}
                 {b.note && <> · {b.note}</>}
               </div>
             </div>
@@ -88,7 +92,7 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
                 <Badge>kein MHD</Badge>
               )}
               <button className="icon-btn" onClick={() => removeBatch(b.id)} aria-label="Charge löschen">
-                🗑
+                <Icon name="delete" size={20} />
               </button>
             </div>
           </li>
@@ -105,7 +109,7 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
             Zuletzt geprüft: {a.lastMaintenanceAt ? fmtDate(a.lastMaintenanceAt) : '–'} · Nächste Prüfung: {fmtDate(a.maintenanceDue)}
           </p>
           <button className="btn small-btn" onClick={checkedNow}>
-            ✓ Heute geprüft
+            <Icon name="check" size={18} /> Heute geprüft
           </button>
         </div>
       ) : (
@@ -128,10 +132,14 @@ export function ArticleSheet({ articleId, onClose }: { articleId: number; onClos
         </p>
       )}
       {a.catalogNote && <p className="hint-box">{a.catalogNote}</p>}
-      {a.notes && <p className="muted">📝 {a.notes}</p>}
+      {a.notes && (
+        <p className="muted">
+          <Icon name="sticky_note_2" size={18} /> {a.notes}
+        </p>
+      )}
 
-      <button className="btn ghost block" onClick={() => setMode('edit')}>
-        ⚙︎ Ziel, Rotation & Details bearbeiten
+      <button className="btn outlined block" onClick={() => setMode('edit')}>
+        <Icon name="tune" size={20} /> Ziel, Rotation & Details bearbeiten
       </button>
     </Sheet>
   );
@@ -318,7 +326,7 @@ function EditSheet({ a, onClose, onDeleted }: { a: Article; onClose: () => void;
             <input type="date" value={lastRot} onChange={(e) => setLastRot(e.target.value)} />
           </Field>
           <button type="button" className="btn ghost small-btn" onClick={suggestRotation}>
-            💡 Vorschlag aus Haltbarkeit berechnen
+            <Icon name="lightbulb" size={18} /> Vorschlag aus Haltbarkeit berechnen
           </button>
         </fieldset>
 

@@ -11,18 +11,22 @@ import { Recipes } from './pages/Recipes';
 import { Info } from './pages/Info';
 import { ArticleSheet } from './components/ArticleSheet';
 import { AddStockSheet } from './components/AddStockSheet';
+import { Icon, type IconName } from './components/ui';
 
 export type Tab = 'dashboard' | 'inventory' | 'plan' | 'recipes' | 'warnings' | 'info' | 'settings';
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'dashboard', label: 'Übersicht', icon: '🛡️' },
-  { id: 'inventory', label: 'Vorrat', icon: '📦' },
-  { id: 'plan', label: 'Empfehlung', icon: '📋' },
-  { id: 'recipes', label: 'Rezepte', icon: '🍳' },
-  { id: 'warnings', label: 'Aufgaben', icon: '✅' },
-  { id: 'info', label: 'Notfall', icon: '🚨' },
-  { id: 'settings', label: 'Mehr', icon: '⚙️' },
+const TABS: { id: Tab; label: string; icon: IconName; bar: boolean }[] = [
+  { id: 'dashboard', label: 'Übersicht', icon: 'home', bar: true },
+  { id: 'inventory', label: 'Vorrat', icon: 'inventory_2', bar: true },
+  { id: 'plan', label: 'Empfehlung', icon: 'checklist', bar: true },
+  { id: 'recipes', label: 'Rezepte', icon: 'restaurant', bar: false },
+  { id: 'warnings', label: 'Aufgaben', icon: 'task_alt', bar: true },
+  { id: 'info', label: 'Notfall', icon: 'emergency_home', bar: true },
+  { id: 'settings', label: 'Einstellungen', icon: 'settings', bar: false },
 ];
+// Mobil zeigt die Navigationsleiste nach Material 3 höchstens fünf Ziele, Rezepte und Einstellungen sitzen in der oberen App-Leiste.
+const BAR_TABS = TABS.filter((t) => t.bar);
+const TOP_TABS = TABS.filter((t) => !t.bar);
 
 function Shell() {
   const { overview, loading, error, refresh, toastMsg } = useStore();
@@ -60,18 +64,18 @@ function Shell() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <aside className="rail">
         <div className="brand">
-          <img src="/icon.svg" alt="" width={36} height={36} />
+          <img src="/icon.svg" alt="" width={40} height={40} />
           <div>
             <strong>Disaster Stocks</strong>
             <span>Krisenvorrat Österreich</span>
           </div>
         </div>
-        <nav>
+        <nav aria-label="Hauptnavigation">
           {TABS.map((t) => (
-            <button key={t.id} className={`nav-item ${tab === t.id ? 'active' : ''}`} onClick={() => go(t.id)}>
-              <span className="nav-icon">{t.icon}</span>
+            <button key={t.id} className={`nav-item ${tab === t.id ? 'active' : ''}`} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>
+              <Icon name={t.icon} filled={tab === t.id} />
               <span>{t.label}</span>
               {t.id === 'warnings' && warnCount > 0 && <span className="nav-badge">{warnCount}</span>}
             </button>
@@ -79,18 +83,37 @@ function Shell() {
         </nav>
       </aside>
 
+      <header className="topbar">
+        <img src="/icon.svg" alt="" width={32} height={32} />
+        <strong className="topbar-title">Disaster Stocks</strong>
+        {TOP_TABS.map((t) => (
+          <button
+            key={t.id}
+            className={`icon-btn ${tab === t.id ? 'selected' : ''}`}
+            aria-label={t.label}
+            title={t.label}
+            aria-current={tab === t.id ? 'page' : undefined}
+            onClick={() => go(t.id)}
+          >
+            <Icon name={t.icon} filled={tab === t.id} />
+          </button>
+        ))}
+      </header>
+
       <main className="main">
         {loading && tab !== 'info' && <div className="loading">Lade Vorrat …</div>}
         {error && error.status !== 401 && tab !== 'info' && (
           <div className="card error-card">
-            <strong>Keine Verbindung zum Server</strong>
+            <strong>
+              <Icon name="cloud_off" /> Keine Verbindung zum Server
+            </strong>
             <p>{error.message}</p>
             <div className="action-row">
-              <button className="btn" onClick={() => void refresh()}>
-                Erneut versuchen
+              <button className="btn primary" onClick={() => void refresh()}>
+                <Icon name="refresh" size={20} /> Erneut versuchen
               </button>
               <button
-                className="btn ghost"
+                className="btn outlined"
                 onClick={() => {
                   setToken('');
                   setLoggedIn(false);
@@ -115,11 +138,11 @@ function Shell() {
         )}
       </main>
 
-      <nav className="tabbar">
-        {TABS.map((t) => (
-          <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} onClick={() => go(t.id)}>
+      <nav className="tabbar" aria-label="Hauptnavigation">
+        {BAR_TABS.map((t) => (
+          <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>
             <span className="tab-icon">
-              {t.icon}
+              <Icon name={t.icon} filled={tab === t.id} />
               {t.id === 'warnings' && warnCount > 0 && <span className="tab-badge">{warnCount}</span>}
             </span>
             <span className="tab-label">{t.label}</span>
@@ -137,7 +160,11 @@ function Shell() {
           }}
         />
       )}
-      {toastMsg && <div className="toast">{toastMsg}</div>}
+      {toastMsg && (
+        <div className="toast" role="status">
+          {toastMsg}
+        </div>
+      )}
     </div>
   );
 }

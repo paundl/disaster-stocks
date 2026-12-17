@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, getServerUrl, isNative, setToken, type NotifyStatus, type Settings as S, type User } from '../api';
 import { useStore } from '../store';
-import { Field, NumberInput } from '../components/ui';
+import { Field, Icon, NumberInput } from '../components/ui';
 
 const DAY_PRESETS = [3, 5, 7, 10, 14];
 
@@ -105,7 +105,9 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
       <h1 className="page-title">Einstellungen</h1>
       <form onSubmit={save} className="settings">
         <section className="card form">
-          <h2>🏠 Haushalt</h2>
+          <h2 className="title-icon">
+            <Icon name="house" /> Haushalt
+          </h2>
           <Field label="Name">
             <input value={s.householdName} onChange={(e) => set('householdName', e.target.value)} />
           </Field>
@@ -123,7 +125,8 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
           >
             <div className="chips">
               {DAY_PRESETS.map((d) => (
-                <button type="button" key={d} className={`chip ${s.days === d ? 'active' : ''}`} onClick={() => set('days', d)}>
+                <button type="button" key={d} className={`chip ${s.days === d ? 'active' : ''}`} aria-pressed={s.days === d} onClick={() => set('days', d)}>
+                  {s.days === d && <Icon name="check" size={18} />}
                   {d} Tage
                 </button>
               ))}
@@ -136,7 +139,9 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
         </section>
 
         <section className="card form">
-          <h2>✉️ Warnungen per E-Mail</h2>
+          <h2 className="title-icon">
+            <Icon name="mail" /> Warnungen per E-Mail
+          </h2>
           {status && !status.smtpConfigured && (
             <p className="hint-box">
               Auf dem Server ist noch kein E-Mail-Versand eingerichtet. Setze im unraid-Template <code>SMTP_HOST</code>, <code>SMTP_PORT</code>,{' '}
@@ -149,7 +154,7 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
             </p>
           )}
           <label className="switch-row">
-            <input type="checkbox" checked={s.notifyEnabled} onChange={(e) => set('notifyEnabled', e.target.checked)} />
+            <input type="checkbox" role="switch" className="switch" checked={s.notifyEnabled} onChange={(e) => set('notifyEnabled', e.target.checked)} />
             <span>E-Mail-Erinnerungen aktivieren</span>
           </label>
           <Field label="E-Mail-Adresse">
@@ -181,7 +186,7 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
                 placeholder="https://disaster.local.wndl.at"
               />
               {!isNative && /^https?:/.test(window.location.origin) && s.publicUrl !== window.location.origin && (
-                <button type="button" className="btn small" onClick={() => set('publicUrl', window.location.origin)}>
+                <button type="button" className="btn small-btn" onClick={() => set('publicUrl', window.location.origin)}>
                   Diese Adresse
                 </button>
               )}
@@ -208,7 +213,9 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
       </form>
 
       <section className="card form">
-        <h2>💾 Sicherung</h2>
+        <h2 className="title-icon">
+          <Icon name="save" /> Sicherung
+        </h2>
         <p className="muted small">Exportiert alle Artikel, Chargen und Einstellungen als JSON-Datei.</p>
         <div className="action-row">
           <button className="btn" onClick={doExport}>
@@ -222,7 +229,9 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
       </section>
 
       <section className="card form">
-        <h2>👤 Anmeldung</h2>
+        <h2 className="title-icon">
+          <Icon name="account_circle" /> Anmeldung
+        </h2>
         <p className="muted small">
           Angemeldet als <strong>{me?.displayName ?? '…'}</strong>
           {isNative && getServerUrl() ? ` auf ${getServerUrl()}` : ''}. Weitere Benutzer legst du auf dem Server an:{' '}
@@ -237,7 +246,7 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
             Passwort ändern
           </button>
           <button className="btn danger-ghost" onClick={logout}>
-            Abmelden
+            <Icon name="logout" size={20} /> Abmelden
           </button>
         </div>
       </section>

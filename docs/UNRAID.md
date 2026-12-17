@@ -12,7 +12,7 @@ Apps im Share `wndl_applications` im eigenen Unterordner:
 ```
 
 **Mit Docker Compose Manager:** `compose/disaster-stocks.yml` als Stack `disaster-stocks` anlegen, freie IP im
-Netz `br0`, Passwörter in `DS_BOOTSTRAP_USERS` ändern und SMTP-Daten eintragen, *Compose Up*. Die App läuft dann unter `http://<ip>:8080/`.
+Netz `br0`, Passwörter in `DS_BOOTSTRAP_USERS` ändern und SMTP-Daten eintragen, *Compose Up*. Die App läuft dann unter `http://<ip>:8080/`, über den Reverse Proxy unter https://disaster.local.wndl.at.
 Update: *Compose Pull* und *Compose Up*. Neue Datenbank-Migrationen laufen beim Start automatisch.
 
 **Mit Unraid-Vorlage:** `unraid/disaster-stocks.xml` nach `/boot/config/plugins/dockerMan/templates-user/` kopieren,

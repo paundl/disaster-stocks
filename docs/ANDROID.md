@@ -77,5 +77,5 @@ Für eine schnelle Installation ohne Play Store: die `.apk` aufs Handy kopieren 
 
 ## 4. Nach dem ersten Start
 
-Server-Adresse eingeben, z. B. `http://192.168.178.53:8080`, dazu Benutzername und Passwort.
+Server-Adresse eingeben, z. B. `https://disaster.local.wndl.at` (vorausgefüllt), dazu Benutzername und Passwort.
 Abmelden geht unter *Mehr → Anmeldung*.

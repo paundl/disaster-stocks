@@ -29,7 +29,7 @@ const BAR_TABS = TABS.filter((t) => t.bar);
 const TOP_TABS = TABS.filter((t) => !t.bar);
 
 function Shell() {
-  const { overview, loading, error, refresh, toastMsg } = useStore();
+  const { overview, loading, error, refresh, toastMsg, offline, pending, lastSync } = useStore();
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'dashboard');
   const [articleId, setArticleId] = useState<number | null>(null);
   const [addKey, setAddKey] = useState<string | null>(null);
@@ -101,6 +101,20 @@ function Shell() {
       </header>
 
       <main className="main">
+        {(offline || pending > 0) && (
+          <div className={`offline-banner ${offline ? '' : 'syncing'}`} role="status">
+            <Icon name="cloud_off" size={20} />
+            <span>
+              {offline ? 'Offline – du siehst den gespeicherten Stand' : 'Verbindung da – lade Änderungen hoch'}
+              {offline && lastSync ? ` vom ${new Date(lastSync).toLocaleString('de-AT', { dateStyle: 'short', timeStyle: 'short' })}` : ''}.
+              {pending > 0 &&
+                ` ${pending === 1 ? '1 Änderung wird' : `${pending} Änderungen werden`} hochgeladen${offline ? ', sobald der Server erreichbar ist' : ''}.`}
+            </span>
+            <button className="btn ghost small-btn" onClick={() => void refresh()}>
+              Jetzt prüfen
+            </button>
+          </div>
+        )}
         {loading && tab !== 'info' && <div className="loading">Lade Vorrat …</div>}
         {error && error.status !== 401 && tab !== 'info' && (
           <div className="card error-card">

@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import * as offline from './offline';
 
 export type Scope = 'person' | 'personFix' | 'household';
 
@@ -216,25 +217,139 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown, base = getServerUrl(), token = getToken()): Promise<T> {
+/** Fehler, bei denen der Server nicht erreichbar ist (kein Netz, kein VPN, Proxy-Fehler). */
+const isUnreachable = (e: unknown) => e instanceof ApiError && e.status === 0;
+
+async function send<T>(method: string, path: string, body?: unknown, base = getServerUrl(), token = getToken()): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10_000);
   let res: Response;
   try {
-    res = await fetch(`${base}/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(`${base}/api${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: ctrl.signal,
+    });
   } catch {
-    throw new ApiError(0, 'Server nicht erreichbar. Prüfe die Server-Adresse und das WLAN.');
+    throw new ApiError(0, 'Server nicht erreichbar.');
+  } finally {
+    clearTimeout(timer);
   }
+  // Gateway-Fehler des Reverse Proxys = Server nicht erreichbar
+  if ([502, 503, 504].includes(res.status)) throw new ApiError(0, 'Server nicht erreichbar.');
   const text = await res.text();
   let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new ApiError(res.status, 'Unerwartete Antwort vom Server – ist die Adresse richtig?');
+    // z. B. eine Login-Seite eines WLANs statt unserer API
+    throw new ApiError(res.ok ? 0 : res.status, 'Unerwartete Antwort vom Server – ist die Adresse richtig?');
   }
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string })?.error ?? `Fehler ${res.status}`);
   return data as T;
+}
+
+/** Diese Anfragen gehen nur mit Server (Anmeldung, Mails, Sicherung). */
+const ONLINE_ONLY = /^\/(auth|me|notify|export|import|health)/;
+
+async function request<T>(method: string, path: string, body?: unknown, base?: string, token?: string): Promise<T> {
+  if (base !== undefined || ONLINE_ONLY.test(path)) {
+    try {
+      const r = await send<T>(method, path, body, base, token);
+      offline.setOffline(false);
+      return r;
+    } catch (e) {
+      if (isUnreachable(e)) {
+        offline.setOffline(true);
+        if (method === 'GET') {
+          const cached = offline.readCache<T>(path);
+          if (cached !== null) return cached;
+        }
+        throw new ApiError(0, 'Das geht nur mit Verbindung zum Server.');
+      }
+      throw e;
+    }
+  }
+
+  if (method === 'GET') {
+    if (offline.getQueue().length) await syncQueue();
+    try {
+      const r = await send<T>('GET', path);
+      // Solange noch Änderungen warten, nicht den lokalen Stand überschreiben
+      if (offline.getQueue().length === 0) offline.writeCache(path, r);
+      offline.setOffline(false);
+      return offline.getQueue().length === 0 ? r : (offline.readCache<T>(path) ?? r);
+    } catch (e) {
+      if (!isUnreachable(e)) throw e;
+      offline.setOffline(true);
+      const cached = offline.readCache<T>(path);
+      if (cached !== null) return cached;
+      throw new ApiError(0, 'Server nicht erreichbar und noch kein gespeicherter Stand vorhanden. Einmal mit Verbindung öffnen.');
+    }
+  }
+
+  // Änderungen: zuerst ältere offline gemachte Änderungen hochladen, damit die Reihenfolge stimmt
+  if (offline.getQueue().length) await syncQueue();
+  if (!offline.getQueue().length) {
+    try {
+      const r = await send<T>(method, path, body);
+      offline.setOffline(false);
+      return r;
+    } catch (e) {
+      if (!isUnreachable(e)) throw e;
+      offline.setOffline(true);
+    }
+  }
+  const local = offline.applyLocally(method, path, (body ?? {}) as Record<string, unknown>);
+  if (!local) throw new ApiError(0, 'Das geht nur mit Verbindung zum Server.');
+  const temp = method === 'POST' && path === '/articles' ? (local.result as Article).id : undefined;
+  offline.enqueue(method, path, body, local.label, temp);
+  return local.result as T;
+}
+
+let syncing: Promise<SyncResult> | null = null;
+export interface SyncResult {
+  uploaded: number;
+  failed: string[];
+  pending: number;
+}
+
+/** Lädt offline gemachte Änderungen der Reihe nach hoch. */
+export function syncQueue(): Promise<SyncResult> {
+  if (syncing) return syncing;
+  syncing = (async () => {
+    const result: SyncResult = { uploaded: 0, failed: [], pending: 0 };
+    if (needsLogin()) return { ...result, pending: offline.getQueue().length };
+    for (;;) {
+      const next = offline.getQueue()[0];
+      if (!next) break;
+      try {
+        const r = await send<{ id?: number }>(next.method, next.path, next.body);
+        offline.dropFirst();
+        if (next.tempId && r?.id) offline.replaceTempId(next.tempId, r.id);
+        result.uploaded++;
+        offline.setOffline(false);
+      } catch (e) {
+        if (isUnreachable(e)) {
+          offline.setOffline(true);
+          break;
+        }
+        if (e instanceof ApiError && e.status === 401) break;
+        // vom Server abgelehnt (z. B. Artikel inzwischen gelöscht): verwerfen und melden
+        offline.dropFirst();
+        result.failed.push(`${next.label}: ${(e as Error).message}`);
+      }
+    }
+    result.pending = offline.getQueue().length;
+    return result;
+  })().finally(() => {
+    syncing = null;
+  });
+  return syncing;
 }
 
 export const api = {

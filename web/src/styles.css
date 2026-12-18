@@ -1713,3 +1713,28 @@ input.switch:focus-visible {
     transition: none !important;
   }
 }
+
+/* Offline-Hinweis: gespeicherter Stand, Änderungen warten auf Upload */
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 16px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: var(--warn-container);
+  color: var(--on-warn-container);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.offline-banner.syncing {
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+.offline-banner span {
+  flex: 1;
+}
+.offline-banner .btn {
+  color: inherit;
+  flex-shrink: 0;
+}
